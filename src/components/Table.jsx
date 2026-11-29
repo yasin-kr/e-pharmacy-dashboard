@@ -1,26 +1,31 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Icon from "./Icon";
 
 export function LoadingState({ label = "Loading…" }) {
+  const { t } = useTranslation();
   return (
     <div className="loading-state" role="status">
       <span className="spinner" aria-hidden="true" />
-      <p>{label}</p>
+      <p>{t(label)}</p>
     </div>
   );
 }
 
 export function Person({ person, onClick }) {
+  const { locale } = useTranslation();
   const content = (
     <>
-      <img
-        src={`/images/avatar-${Number.isInteger(person.avatar) ? person.avatar % 5 : 0}.png`}
-        alt=""
-        width="36"
-        height="36"
-        loading="lazy"
-      />
+      <span className="avatar-initials" aria-hidden="true">
+        {String(person.name || "")
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")
+          .toLocaleUpperCase(locale)}
+      </span>
       <span>{person.name}</span>
     </>
   );
@@ -34,22 +39,24 @@ export function Person({ person, onClick }) {
 }
 
 export function Status({ value }) {
+  const { t } = useTranslation();
   return (
     <span className={`status status-${String(value).toLowerCase()}`}>
-      {value}
+      {t(value)}
     </span>
   );
 }
 
 export function TablePanel({ title, children, className = "" }) {
+  const { t } = useTranslation();
   return (
-    <section className={`table-panel ${className}`} aria-label={title}>
-      <h2 className="panel-title">{title}</h2>
+    <section className={`table-panel ${className}`} aria-label={t(title)}>
+      <h2 className="panel-title">{t(title)}</h2>
       <div
         className="table-scroll"
         tabIndex="0"
         role="region"
-        aria-label={`${title} table`}
+        aria-label={t("{title} table", { title: t(title) })}
       >
         {children}
       </div>
@@ -58,14 +65,19 @@ export function TablePanel({ title, children, className = "" }) {
 }
 
 export function EmptyRow({ columns, query }) {
+  const { t } = useTranslation();
   return (
     <tr>
       <td colSpan={columns} className="empty-state">
-        <p>{query ? `No results for “${query}”` : "No records yet"}</p>
+        <p>
+          {query
+            ? t("No results for “{query}”", { query })
+            : t("No records yet")}
+        </p>
         <span>
           {query
-            ? "Try another name or clear your filter."
-            : "Your records will appear here."}
+            ? t("Try another name or clear your filter.")
+            : t("Your records will appear here.")}
         </span>
       </td>
     </tr>
@@ -120,17 +132,18 @@ export function useTableData(records, pageSize = 5) {
 }
 
 export function FilterBar({ table, placeholder = "User Name", children }) {
+  const { t } = useTranslation();
   return (
     <div className="toolbar">
       <form className="filter-form" onSubmit={table.filter} role="search">
         <div className="filter-input-wrap">
           <label className="sr-only" htmlFor="name-filter">
-            {placeholder}
+            {t(placeholder)}
           </label>
           <input
             id="name-filter"
             type="search"
-            placeholder={placeholder}
+            placeholder={t(placeholder)}
             value={table.input}
             onChange={(event) => table.setInput(event.target.value)}
             maxLength="120"
@@ -139,7 +152,7 @@ export function FilterBar({ table, placeholder = "User Name", children }) {
             <button
               type="button"
               className="clear-filter"
-              aria-label="Clear filter"
+              aria-label={t("Clear filter")}
               onClick={table.reset}
             >
               <Icon name="close" />
@@ -148,7 +161,7 @@ export function FilterBar({ table, placeholder = "User Name", children }) {
         </div>
         <button type="submit" className="button button-primary filter-button">
           <Icon name="filter" />
-          Filter
+          {t("Filter")}
         </button>
       </form>
       {children}
@@ -157,6 +170,7 @@ export function FilterBar({ table, placeholder = "User Name", children }) {
 }
 
 export function Pagination({ table }) {
+  const { t } = useTranslation();
   if (table.pageCount <= 1) return null;
   const start = Math.min(
     Math.max(table.page - 3, 1),
@@ -167,31 +181,31 @@ export function Pagination({ table }) {
     (_, index) => start + index,
   );
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={t("Pagination")}>
       <button
         className="pagination-arrow"
         disabled={table.page === 1}
         onClick={() => table.setPage(table.page - 1)}
-        aria-label="Previous page"
+        aria-label={t("Previous page")}
       >
         <Icon name="chevron" className="reverse" />
       </button>
       {pages.map((page) => (
         <button
           key={page}
-          aria-label={`Page ${page}`}
+          aria-label={t("Page {page}", { page })}
           aria-current={page === table.page ? "page" : undefined}
           className={`page-dot${page === table.page ? " selected" : ""}`}
           onClick={() => table.setPage(page)}
         >
-          <span className="sr-only">{page}</span>
+          <span>{page}</span>
         </button>
       ))}
       <button
         className="pagination-arrow"
         disabled={table.page === table.pageCount}
         onClick={() => table.setPage(table.page + 1)}
-        aria-label="Next page"
+        aria-label={t("Next page")}
       >
         <Icon name="chevron" />
       </button>
@@ -200,6 +214,7 @@ export function Pagination({ table }) {
 }
 
 export function Notice({ message, onClose }) {
+  const { t } = useTranslation();
   useEffect(() => {
     if (!message) return undefined;
     const timeout = setTimeout(onClose, 4500);
@@ -209,10 +224,10 @@ export function Notice({ message, onClose }) {
   return (
     <div className="toast" role="status">
       <Icon name="check" />
-      <span>{message}</span>
+      <span>{t(message)}</span>
       <button
         className="icon-button"
-        aria-label="Dismiss notification"
+        aria-label={t("Dismiss notification")}
         onClick={onClose}
       >
         <Icon name="close" />

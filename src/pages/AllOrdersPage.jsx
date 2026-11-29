@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useData } from "../context/DataContext";
 import {
   EmptyRow,
@@ -8,19 +9,24 @@ import {
   TablePanel,
   useTableData,
 } from "../components/Table";
-import { formatDate, formatMoney } from "../utils/format";
+import { useFormat } from "../utils/format";
 
 function OrderProducts({ products }) {
-  if (!Array.isArray(products)) return products ?? "—";
+  const { t, locale } = useTranslation();
+
+  if (!Array.isArray(products))
+    return typeof products === "number"
+      ? new Intl.NumberFormat(locale).format(products)
+      : (products ?? "—");
   if (!products.length) return "—";
 
   return (
-    <ul aria-label="Ordered products" className="order-products">
+    <ul aria-label={t("Ordered products")} className="order-products">
       {products.map((product, index) => (
         <li key={index}>
           {typeof product === "string"
             ? product
-            : product?.name || product?.productId || "Unnamed product"}
+            : product?.name || product?.productId || t("Unnamed product")}
           {typeof product === "object" && product?.quantity != null
             ? ` × ${product.quantity}`
             : ""}
@@ -31,13 +37,15 @@ function OrderProducts({ products }) {
 }
 
 export default function AllOrdersPage() {
+  const { t } = useTranslation();
+  const { formatDate, formatMoney } = useFormat();
   const { orders } = useData();
   const table = useTableData(orders);
   return (
     <>
       <FilterBar table={table} />
-      <TablePanel title="All orders">
-        <table className="orders-table" aria-label="All orders">
+      <TablePanel title={t("All orders")}>
+        <table className="orders-table" aria-label={t("All orders")}>
           <thead>
             <tr>
               {[
@@ -49,7 +57,7 @@ export default function AllOrdersPage() {
                 "Status",
               ].map((label) => (
                 <th scope="col" key={label}>
-                  {label}
+                  {t(label)}
                 </th>
               ))}
             </tr>

@@ -1,23 +1,29 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { Status } from "./Table";
-import { formatMoney } from "../utils/format";
+import { useFormat } from "../utils/format";
 
 export default function IncomeExpenses({ transactions }) {
+  const { t } = useTranslation();
+  const { formatMoney } = useFormat();
   return (
     <section
       className="table-panel transactions-panel"
       aria-labelledby="transactions-title"
     >
       <h2 id="transactions-title" className="panel-title">
-        Income/Expenses
+        {t("Income/Expenses")}
       </h2>
       <div className="transactions-content">
-        <p className="transactions-date">Latest transactions</p>
-        <table className="transactions-list" aria-label="Income and expenses">
+        <p className="transactions-date">{t("Latest transactions")}</p>
+        <table
+          className="transactions-list"
+          aria-label={t("Income and expenses")}
+        >
           <thead className="sr-only">
             <tr>
-              <th scope="col">Type</th>
-              <th scope="col">Title / Email</th>
-              <th scope="col">Amount</th>
+              <th scope="col">{t("Type")}</th>
+              <th scope="col">{t("Title / Email")}</th>
+              <th scope="col">{t("Amount")}</th>
             </tr>
           </thead>
           <tbody>
@@ -42,7 +48,7 @@ export default function IncomeExpenses({ transactions }) {
         </table>
         {!transactions.length && (
           <div className="empty-state">
-            <p>No transactions yet</p>
+            <p>{t("No transactions yet")}</p>
           </div>
         )}
       </div>

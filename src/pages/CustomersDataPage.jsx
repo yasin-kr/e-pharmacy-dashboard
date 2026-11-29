@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useState } from "react";
 import { useData } from "../context/DataContext";
 import Icon from "../components/Icon";
@@ -13,9 +14,11 @@ import {
   TablePanel,
   useTableData,
 } from "../components/Table";
-import { formatDate, formatMoney } from "../utils/format";
+import { useFormat } from "../utils/format";
 
 export default function CustomersDataPage() {
+  const { t } = useTranslation();
+  const { formatDate, formatMoney } = useFormat();
   const { customers, orders, updateCustomer } = useData();
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -39,8 +42,8 @@ export default function CustomersDataPage() {
   return (
     <>
       <FilterBar table={table} />
-      <TablePanel title="Customers Data">
-        <table className="customers-table" aria-label="Customers Data">
+      <TablePanel title={t("Customers Data")}>
+        <table className="customers-table" aria-label={t("Customers Data")}>
           <thead>
             <tr>
               {[
@@ -52,7 +55,7 @@ export default function CustomersDataPage() {
                 "Action",
               ].map((label) => (
                 <th scope="col" key={label}>
-                  {label}
+                  {t(label)}
                 </th>
               ))}
             </tr>
@@ -86,7 +89,7 @@ export default function CustomersDataPage() {
                   <button
                     type="button"
                     className="action-button"
-                    aria-label={`Edit ${customer.name}`}
+                    aria-label={t("Edit {name}", { name: customer.name })}
                     onClick={() => setEditing(customer)}
                   >
                     <Icon name="edit" />
@@ -107,32 +110,32 @@ export default function CustomersDataPage() {
         />
       )}
       {selected && (
-        <Modal title="Customer details" onClose={() => setSelected(null)}>
+        <Modal title={t("Customer details")} onClose={() => setSelected(null)}>
           <div className="customer-details">
             <Person person={selected} />
             <dl>
               <div>
-                <dt>Email</dt>
+                <dt>{t("Email")}</dt>
                 <dd>{selected.email}</dd>
               </div>
               <div>
-                <dt>Address</dt>
+                <dt>{t("Address")}</dt>
                 <dd>{selected.address}</dd>
               </div>
               <div>
-                <dt>Phone</dt>
+                <dt>{t("Phone")}</dt>
                 <dd>{selected.phone}</dd>
               </div>
               <div>
-                <dt>Registered</dt>
+                <dt>{t("Registered")}</dt>
                 <dd>{formatDate(selected.registerDate, true)}</dd>
               </div>
               <div>
-                <dt>Total spent</dt>
+                <dt>{t("Total spent")}</dt>
                 <dd>{formatMoney(selected.spent)}</dd>
               </div>
             </dl>
-            <h3>Order history</h3>
+            <h3>{t("Order history")}</h3>
             {customerOrders.length ? (
               <ul className="customer-history">
                 {customerOrders.map((order) => (
@@ -144,7 +147,7 @@ export default function CustomersDataPage() {
                 ))}
               </ul>
             ) : (
-              <p>No orders recorded.</p>
+              <p>{t("No orders recorded.")}</p>
             )}
           </div>
         </Modal>

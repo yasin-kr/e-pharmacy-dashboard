@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -8,6 +9,7 @@ import { navigation } from "./navigation";
 import { LoadingState } from "./Table";
 
 export default function SharedLayout() {
+  const { t, errorText } = useTranslation();
   const { logout } = useAuth();
   const { loading, error, refreshError, reload } = useData();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,8 +23,8 @@ export default function SharedLayout() {
     "Dashboard";
 
   useEffect(() => {
-    document.title = `${title} | E-Pharmacy`;
-  }, [title]);
+    document.title = `${t(title)} | E-Pharmacy`;
+  }, [title, t]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -42,7 +44,7 @@ export default function SharedLayout() {
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
-        Skip to content
+        {t("Skip to content")}
       </a>
       <Header
         menuOpen={menuOpen}
@@ -62,30 +64,43 @@ export default function SharedLayout() {
         id="main-content"
         className={`main-content ${["/home", "/dashboard"].includes(location.pathname) ? "dashboard-main" : ""}`}
       >
+        <div className="page-intro">
+          <p>
+            {t(
+              {
+                "/orders": "Review customer orders and delivery statuses.",
+                "/products":
+                  "Keep your product catalogue and stock up to date.",
+                "/suppliers": "Manage supplier records and deliveries.",
+                "/customers": "View and maintain your customer records.",
+              }[location.pathname] || "Your pharmacy at a glance.",
+            )}
+          </p>
+        </div>
         {logoutError && (
           <div className="error-banner" role="alert">
-            {logoutError}
+            {errorText(logoutError)}
           </div>
         )}
         {refreshError && (
           <div className="error-banner" role="alert">
-            <p>{refreshError}</p>
+            <p>{errorText(refreshError)}</p>
             <button
               className="retry-link"
               onClick={() => reload({ background: true })}
             >
-              Refresh data
+              {t("Refresh data")}
             </button>
           </div>
         )}
         {loading ? (
-          <LoadingState label="Loading pharmacy data…" />
+          <LoadingState label={t("Loading pharmacy data…")} />
         ) : error ? (
           <div className="error-state" role="alert">
-            <h2>Unable to load your data</h2>
-            <p>{error}</p>
+            <h2>{t("Unable to load your data")}</h2>
+            <p>{errorText(error)}</p>
             <button className="button button-primary" onClick={() => reload()}>
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : (

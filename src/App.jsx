@@ -1,3 +1,4 @@
+import { useTranslation } from "./i18n/useTranslation";
 import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
@@ -13,9 +14,10 @@ const CustomersDataPage = lazy(() => import("./pages/CustomersDataPage"));
 const AllOrdersPage = lazy(() => import("./pages/AllOrdersPage"));
 
 function ProtectedRoute() {
+  const { t, errorText, locale } = useTranslation();
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <LoadingState label="Restoring your session…" />;
+  if (loading) return <LoadingState label={t("Restoring your session…")} />;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   return (
     <DataProvider>
@@ -25,8 +27,9 @@ function ProtectedRoute() {
 }
 
 export default function App() {
+  const { t, errorText, locale } = useTranslation();
   return (
-    <Suspense fallback={<LoadingState label="Loading your workspace…" />}>
+    <Suspense fallback={<LoadingState label={t("Loading your workspace…")} />}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>

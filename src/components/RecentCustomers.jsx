@@ -1,8 +1,11 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { Link } from "react-router-dom";
 import { EmptyRow, Person, TablePanel } from "./Table";
-import { formatMoney } from "../utils/format";
+import { useFormat } from "../utils/format";
 
 export default function RecentCustomers({ customers }) {
+  const { t } = useTranslation();
+  const { formatMoney } = useFormat();
   const recent = [...customers]
     .sort(
       (a, b) =>
@@ -12,13 +15,13 @@ export default function RecentCustomers({ customers }) {
     )
     .slice(0, 5);
   return (
-    <TablePanel title="Recent Customers" className="recent-customers">
-      <table aria-label="Recent customers">
+    <TablePanel title={t("Recent Customers")} className="recent-customers">
+      <table aria-label={t("Recent customers")}>
         <thead>
           <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Email</th>
-            <th scope="col">Spent</th>
+            <th scope="col">{t("Name")}</th>
+            <th scope="col">{t("Email")}</th>
+            <th scope="col">{t("Spent")}</th>
           </tr>
         </thead>
         <tbody>

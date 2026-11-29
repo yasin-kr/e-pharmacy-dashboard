@@ -17,9 +17,20 @@ export async function api(path, { method = "GET", body } = {}) {
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  const payload = response.status === 204 ? null : await response.json();
+  if (response.status === 401 && path !== "/user/login") setToken(null);
+  if (response.status === 204) return null;
+  const text = await response.text();
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error(
+      response.status >= 500
+        ? "The service is temporarily unavailable. Please try again shortly."
+        : "Unable to connect to the pharmacy service. Please try again later.",
+    );
+  }
   if (!response.ok) {
-    if (response.status === 401 && path !== "/user/login") setToken(null);
     throw new Error(payload?.message || "Unable to complete the request.");
   }
   return payload;

@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useState } from "react";
 import { useData } from "../context/DataContext";
 import Icon from "../components/Icon";
@@ -11,9 +12,11 @@ import {
   TablePanel,
   useTableData,
 } from "../components/Table";
-import { formatDate, formatMoney } from "../utils/format";
+import { useFormat } from "../utils/format";
 
 export default function AllSuppliersPage() {
+  const { t } = useTranslation();
+  const { formatDate, formatMoney } = useFormat();
   const { suppliers, addSupplier, updateSupplier } = useData();
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState("");
@@ -36,11 +39,11 @@ export default function AllSuppliersPage() {
           className="button button-outline add-supplier"
           onClick={() => setEditing({})}
         >
-          Add a new supplier
+          {t("Add a new supplier")}
         </button>
       </FilterBar>
-      <TablePanel title="All suppliers">
-        <table className="suppliers-table" aria-label="All suppliers">
+      <TablePanel title={t("All suppliers")}>
+        <table className="suppliers-table" aria-label={t("All suppliers")}>
           <thead>
             <tr>
               {[
@@ -53,7 +56,7 @@ export default function AllSuppliersPage() {
                 "Action",
               ].map((label) => (
                 <th scope="col" key={label}>
-                  {label}
+                  {t(label)}
                 </th>
               ))}
             </tr>
@@ -79,11 +82,11 @@ export default function AllSuppliersPage() {
                   <button
                     type="button"
                     className="edit-button"
-                    aria-label={`Edit ${supplier.name}`}
+                    aria-label={t("Edit {name}", { name: supplier.name })}
                     onClick={() => setEditing(supplier)}
                   >
                     <Icon name="edit" />
-                    Edit
+                    {t("Edit")}
                   </button>
                 </td>
               </tr>

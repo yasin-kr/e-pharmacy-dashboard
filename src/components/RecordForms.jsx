@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -9,17 +10,20 @@ const requiredText = (label, max = 120) =>
   yup
     .string()
     .trim()
-    .required(`${label} is required`)
-    .max(max, `Use ${max} characters or fewer`);
+    .required({ key: "{label} is required", params: { label } })
+    .max(max, { key: "Use {max} characters or fewer", params: { max } });
 
 const nonnegativeNumber = (label) =>
   yup
     .number()
     .transform((value, original) => (original === "" ? undefined : value))
-    .typeError(`Enter a valid ${label.toLowerCase()}`)
-    .required(`${label} is required`)
-    .min(0, `${label} cannot be negative`)
-    .max(Number.MAX_SAFE_INTEGER, `${label} is too large`);
+    .typeError({ key: "Enter a valid {label}", params: { label } })
+    .required({ key: "{label} is required", params: { label } })
+    .min(0, { key: "{label} cannot be negative", params: { label } })
+    .max(Number.MAX_SAFE_INTEGER, {
+      key: "{label} is too large",
+      params: { label },
+    });
 
 const calendarDate = (label) =>
   requiredText(label).test("valid-date", "Enter a valid date", (value) => {
@@ -65,6 +69,7 @@ function FormField({
   options,
   ...inputProps
 }) {
+  const { t } = useTranslation();
   const inputId = useId();
   const errorId = `${inputId}-error`;
   const attributes = {
@@ -79,25 +84,25 @@ function FormField({
   return (
     <div className={`record-field record-field-${name}`}>
       <label htmlFor={inputId} className="record-field-label">
-        {label}
+        {t(label)}
       </label>
       {options ? (
         <select {...attributes}>
           <option value="" disabled>
-            {label}
+            {t(label)}
           </option>
           {options.map((option) => (
             <option value={option} key={option}>
-              {option}
+              {t(option)}
             </option>
           ))}
         </select>
       ) : (
-        <input {...attributes} type={type} placeholder={label} />
+        <input {...attributes} type={type} placeholder={t(label)} />
       )}
       {error && (
         <p id={errorId} className="record-field-error">
-          {error.message}
+          {t(error.message)}
         </p>
       )}
     </div>
@@ -114,6 +119,7 @@ function RecordForm({
   editing,
   className = "",
 }) {
+  const { t, errorText } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -140,14 +146,14 @@ function RecordForm({
   }
 
   return (
-    <Modal title={title} onClose={onClose} busy={isSubmitting}>
+    <Modal title={t(title)} onClose={onClose} busy={isSubmitting}>
       <form
         className={`record-form ${className}`}
         onSubmit={handleSubmit(submit)}
         noValidate
       >
         <fieldset className="record-fields" disabled={isSubmitting}>
-          <legend className="record-field-label">{title}</legend>
+          <legend className="sr-only">{t(title)}</legend>
           {fields.map((field) => (
             <FormField
               key={field.name}
@@ -159,7 +165,7 @@ function RecordForm({
         </fieldset>
         {errors.root && (
           <p className="record-submit-error" role="alert">
-            {errors.root.message}
+            {errorText(errors.root.message)}
           </p>
         )}
         <div className="record-form-actions">
@@ -168,7 +174,7 @@ function RecordForm({
             type="submit"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Saving…" : editing ? "Save" : "Add"}
+            {t(isSubmitting ? "Saving…" : editing ? "Save" : "Add")}
           </button>
           <button
             className="record-cancel"
@@ -176,7 +182,7 @@ function RecordForm({
             onClick={onClose}
             disabled={isSubmitting}
           >
-            Cancel
+            {t("Cancel")}
           </button>
         </div>
       </form>
@@ -274,9 +280,10 @@ export function SupplierForm({ record, onSubmit, onClose }) {
 }
 
 export function CustomerForm({ record, onSubmit, onClose }) {
+  const { t } = useTranslation();
   return (
     <RecordForm
-      title="Edit customer"
+      title={t("Edit customer")}
       defaults={{
         name: record?.name ?? "",
         email: record?.email ?? "",

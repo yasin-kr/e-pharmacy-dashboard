@@ -12,7 +12,8 @@
     "start": "node server/index.js",
     "dev:server": "node --watch server/index.js",
     "seed": "node server/seed.js",
-    "test:api": "node --test --test-concurrency=1 server/api.test.js"
+    "test:api": "node --test --test-concurrency=1 server/api.test.js",
+    "test:ui": "node tests/ui.test.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

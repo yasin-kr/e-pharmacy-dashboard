@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -19,6 +20,7 @@ const schema = yup.object({
 });
 
 export default function LoginForm() {
+  const { t, errorText } = useTranslation();
   const { login, isDemo, error } = useAuth();
   const [visible, setVisible] = useState(false);
   const [loginError, setLoginError] = useState("");
@@ -51,38 +53,42 @@ export default function LoginForm() {
       className="login-form"
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      aria-label="Log in"
+      aria-label={t("Log in")}
       aria-busy={isSubmitting}
     >
       <div className="login-field">
-        <label className="sr-only" htmlFor="email">
-          Email address
+        <label className="login-label" htmlFor="email">
+          {t("Email address")}
         </label>
-        <input
-          id="email"
-          type="email"
-          placeholder="Email address"
-          disabled={isSubmitting}
-          autoComplete="username"
-          {...register("email")}
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? "email-error" : undefined}
-        />
+        <div className="input-with-icon">
+          <Icon name="mail" />
+          <input
+            id="email"
+            type="email"
+            placeholder={t("Enter your email")}
+            disabled={isSubmitting}
+            autoComplete="username"
+            {...register("email")}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
+          />
+        </div>
         {errors.email && (
           <p className="field-error" id="email-error">
-            {errors.email.message}
+            {t(errors.email.message)}
           </p>
         )}
       </div>
       <div className="login-field">
-        <label className="sr-only" htmlFor="password">
-          Password
+        <label className="login-label" htmlFor="password">
+          {t("Password")}
         </label>
-        <div className="password-field">
+        <div className="password-field input-with-icon">
+          <Icon name="lock" />
           <input
             id="password"
             type={visible ? "text" : "password"}
-            placeholder="Password"
+            placeholder={t("Enter your password")}
             disabled={isSubmitting}
             autoComplete="current-password"
             {...register("password")}
@@ -92,7 +98,7 @@ export default function LoginForm() {
           <button
             type="button"
             className="password-toggle"
-            aria-label={visible ? "Hide password" : "Show password"}
+            aria-label={t(visible ? "Hide password" : "Show password")}
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >
@@ -101,13 +107,13 @@ export default function LoginForm() {
         </div>
         {errors.password && (
           <p className="field-error" id="password-error">
-            {errors.password.message}
+            {t(errors.password.message)}
           </p>
         )}
       </div>
       {(loginError || error) && (
         <p className="form-error" role="alert">
-          {loginError || error}
+          {errorText(loginError || error)}
         </p>
       )}
       <button
@@ -115,13 +121,15 @@ export default function LoginForm() {
         type="submit"
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Logging in…" : "Log In Now"}
+        {isSubmitting && <span className="spinner" aria-hidden="true" />}
+        {t(isSubmitting ? "Logging in…" : "Log In Now")}
+        <Icon name="chevron" />
       </button>
       {isDemo && (
         <div className="demo-access">
-          <p>Demo workspace · saved in this browser</p>
+          <p>{t("Demo workspace · saved in this browser")}</p>
           <button type="button" disabled={isSubmitting} onClick={fillDemo}>
-            Use demo credentials
+            {t("Use demo credentials")}
           </button>
         </div>
       )}

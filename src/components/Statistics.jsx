@@ -1,7 +1,9 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
 
 export default function Statistics({ products, suppliers, customers }) {
+  const { t, locale } = useTranslation();
   const statistics = [
     {
       title: "All products",
@@ -23,14 +25,14 @@ export default function Statistics({ products, suppliers, customers }) {
     },
   ];
   return (
-    <section className="statistics" aria-label="Pharmacy statistics">
+    <section className="statistics" aria-label={t("Pharmacy statistics")}>
       {statistics.map((stat) => (
-        <Link className="stat-card" to={stat.to} key={stat.title}>
+        <Link className="stat-card" to={stat.to} key={t(stat.title)}>
           <span className="stat-label">
             <Icon name={stat.icon} />
-            {stat.title}
+            {t(stat.title)}
           </span>
-          <strong>{stat.total.toLocaleString("en-US")}</strong>
+          <strong>{stat.total.toLocaleString(locale)}</strong>
         </Link>
       ))}
     </section>

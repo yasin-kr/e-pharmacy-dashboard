@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useState } from "react";
 import { useData } from "../context/DataContext";
 import Icon from "../components/Icon";
@@ -11,9 +12,11 @@ import {
   TablePanel,
   useTableData,
 } from "../components/Table";
-import { formatMoney } from "../utils/format";
+import { useFormat } from "../utils/format";
 
 export default function AllProductsPage() {
+  const { t, errorText, locale } = useTranslation();
+  const { formatMoney } = useFormat();
   const { products, addProduct, updateProduct, deleteProduct } = useData();
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -50,7 +53,7 @@ export default function AllProductsPage() {
 
   return (
     <>
-      <FilterBar table={table} placeholder="Product Name">
+      <FilterBar table={table} placeholder={t("Product Name")}>
         <button
           type="button"
           className="add-product"
@@ -59,11 +62,11 @@ export default function AllProductsPage() {
           <span>
             <Icon name="plus" />
           </span>
-          Add a new product
+          {t("Add a new product")}
         </button>
       </FilterBar>
-      <TablePanel title="All products">
-        <table className="products-table" aria-label="All products">
+      <TablePanel title={t("All products")}>
+        <table className="products-table" aria-label={t("All products")}>
           <thead>
             <tr>
               {[
@@ -75,7 +78,7 @@ export default function AllProductsPage() {
                 "Action",
               ].map((label) => (
                 <th scope="col" key={label}>
-                  {label}
+                  {t(label)}
                 </th>
               ))}
             </tr>
@@ -88,8 +91,8 @@ export default function AllProductsPage() {
                     {product.name}
                   </span>
                 </td>
-                <td>{product.category}</td>
-                <td>{product.stock}</td>
+                <td>{t(product.category)}</td>
+                <td>{new Intl.NumberFormat(locale).format(product.stock)}</td>
                 <td>
                   <span className="cell-ellipsis" title={product.supplier}>
                     {product.supplier}
@@ -101,8 +104,8 @@ export default function AllProductsPage() {
                     <button
                       type="button"
                       className="action-button"
-                      aria-label={`Edit ${product.name}`}
-                      title="Edit product"
+                      aria-label={t("Edit {name}", { name: product.name })}
+                      title={t("Edit product")}
                       onClick={() => setEditing(product)}
                     >
                       <Icon name="edit" />
@@ -110,8 +113,8 @@ export default function AllProductsPage() {
                     <button
                       type="button"
                       className="action-button action-danger"
-                      aria-label={`Delete ${product.name}`}
-                      title="Delete product"
+                      aria-label={t("Delete {name}", { name: product.name })}
+                      title={t("Delete product")}
                       onClick={() => {
                         setError("");
                         setDeleting(product);
@@ -137,16 +140,18 @@ export default function AllProductsPage() {
       )}
       {deleting && (
         <Modal
-          title="Delete product?"
+          title={t("Delete product?")}
           onClose={() => setDeleting(null)}
           busy={busy}
         >
           <p className="confirm-description">
-            “{deleting.name}” will be removed from your products.
+            {t("“{name}” will be removed from your products.", {
+              name: deleting.name,
+            })}
           </p>
           {error && (
             <p className="form-error" role="alert">
-              {error}
+              {errorText(error)}
             </p>
           )}
           <div className="confirm-actions">
@@ -155,14 +160,14 @@ export default function AllProductsPage() {
               onClick={remove}
               disabled={busy}
             >
-              {busy ? "Deleting…" : "Delete"}
+              {t(busy ? "Deleting…" : "Delete")}
             </button>
             <button
               className="button button-secondary"
               onClick={() => setDeleting(null)}
               disabled={busy}
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </Modal>

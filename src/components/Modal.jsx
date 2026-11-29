@@ -1,8 +1,10 @@
+import { useTranslation } from "../i18n/useTranslation";
 import { useEffect, useId, useRef } from "react";
 import Icon from "./Icon";
 import "./forms.css";
 
 export default function Modal({ title, onClose, children, busy = false }) {
+  const { t } = useTranslation();
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -51,14 +53,14 @@ export default function Modal({ title, onClose, children, busy = false }) {
       <button
         type="button"
         className="record-modal-close"
-        aria-label="Close dialog"
+        aria-label={t("Close dialog")}
         disabled={busy}
         onClick={onClose}
       >
         <Icon name="close" />
       </button>
       <h2 id={titleId} className="record-modal-title">
-        {title}
+        {t(title)}
       </h2>
       {children}
     </dialog>

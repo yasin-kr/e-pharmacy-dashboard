@@ -1,3 +1,5 @@
+import Logo from "./Logo";
+import { useTranslation } from "../i18n/useTranslation";
 import { useEffect, useRef } from "react";
 import Icon from "./Icon";
 import SidebarMenu from "./SidebarMenu";
@@ -6,12 +8,14 @@ import LogoutBtn from "./LogoutBtn";
 export default function Sidebar() {
   return (
     <aside className="sidebar">
+      <Logo />
       <SidebarMenu />
     </aside>
   );
 }
 
 export function MobileMenu({ onClose, onLogout, loggingOut }) {
+  const { t } = useTranslation();
   const dialog = useRef(null);
   useEffect(() => {
     const element = dialog.current;
@@ -19,7 +23,7 @@ export function MobileMenu({ onClose, onLogout, loggingOut }) {
     const previousOverflow = document.body.style.overflow;
     element.showModal();
     document.body.style.overflow = "hidden";
-    const media = window.matchMedia("(min-width: 1440px)");
+    const media = window.matchMedia("(min-width: 1100px)");
     const closeOnDesktop = (event) => {
       if (event.matches) onClose();
     };
@@ -35,7 +39,7 @@ export function MobileMenu({ onClose, onLogout, loggingOut }) {
     <dialog
       ref={dialog}
       className="menu-drawer"
-      aria-label="Navigation menu"
+      aria-label={t("Navigation menu")}
       onCancel={onClose}
       onClick={(event) => {
         if (
@@ -48,11 +52,12 @@ export function MobileMenu({ onClose, onLogout, loggingOut }) {
       <button
         type="button"
         className="icon-button drawer-close"
-        aria-label="Close menu"
+        aria-label={t("Close menu")}
         onClick={onClose}
       >
         <Icon name="close" />
       </button>
+      <Logo />
       <SidebarMenu onNavigate={onClose} />
       <LogoutBtn
         className="drawer-logout"

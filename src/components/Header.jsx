@@ -1,41 +1,41 @@
-import { Link } from "react-router-dom";
+import { useTranslation } from "../i18n/useTranslation";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { navigation } from "./navigation";
 import Icon from "./Icon";
-import Logo from "./Logo";
 import LogoutBtn from "./LogoutBtn";
-
+import LanguageSwitcher from "./LanguageSwitcher";
 export default function Header({ menuOpen, onOpenMenu, onLogout, loggingOut }) {
   const { user, isDemo } = useAuth();
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const title =
+    navigation.find((item) => item.path === pathname)?.label || "Dashboard";
   return (
     <header className="header">
       <button
         type="button"
         className="icon-button menu-toggle"
-        aria-label="Open menu"
+        aria-label={t("Open menu")}
         aria-expanded={menuOpen}
         onClick={onOpenMenu}
       >
         <Icon name="menu" />
       </button>
-      <Logo />
       <div className="header-titles">
-        <h1>Medicine Store</h1>
-        <div className="breadcrumbs">
-          <Link to="/dashboard">Dashboard</Link>
-          <span aria-hidden="true">/</span>
-          <span className="header-email" title={user?.email}>
-            {user?.email}
-          </span>
-        </div>
-      </div>
-      {isDemo && (
-        <span
-          className="demo-indicator"
-          title="Changes are saved in this browser"
-        >
-          Demo
+        <span className="workspace-label">E-Pharmacy</span>
+        <h1>{t(title)}</h1>
+        <span className="mobile-header-email" title={user?.email}>
+          {user?.email}
         </span>
-      )}
+      </div>
+      <div className="header-account">
+        <span className="header-email" title={user?.email}>
+          {user?.email}
+        </span>
+        {isDemo && <span className="demo-indicator">{t("Demo")}</span>}
+      </div>
+      <LanguageSwitcher />
       <LogoutBtn
         className="header-logout"
         onLogout={onLogout}
