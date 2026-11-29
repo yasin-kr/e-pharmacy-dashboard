@@ -7,10 +7,10 @@ import { LoadingState } from "./components/Table";
 
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
-const ProductsPage = lazy(() => import("./pages/ProductsPage"));
-const SuppliersPage = lazy(() => import("./pages/SuppliersPage"));
-const CustomersPage = lazy(() => import("./pages/CustomersPage"));
-const OrdersPage = lazy(() => import("./pages/OrdersPage"));
+const AllProductsPage = lazy(() => import("./pages/AllProductsPage"));
+const AllSuppliersPage = lazy(() => import("./pages/AllSuppliersPage"));
+const CustomersDataPage = lazy(() => import("./pages/CustomersDataPage"));
+const AllOrdersPage = lazy(() => import("./pages/AllOrdersPage"));
 
 function ProtectedRoute() {
   const { user, loading } = useAuth();
@@ -31,14 +31,14 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<SharedLayout />}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="home" element={<Navigate to="/dashboard" replace />} />
+            <Route index element={<Navigate to="/home" replace />} />
+            <Route path="home" element={<DashboardPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="orders" element={<OrdersPage />} />
-            <Route path="products" element={<ProductsPage />} />
-            <Route path="suppliers" element={<SuppliersPage />} />
-            <Route path="customers" element={<CustomersPage />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="orders" element={<AllOrdersPage />} />
+            <Route path="products" element={<AllProductsPage />} />
+            <Route path="suppliers" element={<AllSuppliersPage />} />
+            <Route path="customers" element={<CustomersDataPage />} />
+            <Route path="*" element={<Navigate to="/home" replace />} />
           </Route>
         </Route>
       </Routes>

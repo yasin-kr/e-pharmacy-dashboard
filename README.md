@@ -1,117 +1,87 @@
 # E-Pharmacy Dashboard
 
-Eczane ürünlerini, stoklarını, tedarikçilerini, müşterilerini ve siparişlerini yönetmek için geliştirilmiş responsive React uygulaması. Dashboard ekranı kayıt sayılarını, son müşterileri ve gelir/gider hareketlerini gösterir. Arayüz dili, sağlanan tasarımlara uygun olarak İngilizcedir.
+React frontend and Express/MongoDB API for a pharmacy administrator. The default data mode is now **api**. The optional legacy demo/Firebase adapters remain available through VITE_DATA_MODE.
 
-## Teknolojiler
+## Local setup
 
-- React ve React Router ile bileşenler, iç içe sayfa yönlendirmeleri ve korumalı rotalar.
-- Vite ile geliştirme sunucusu ve üretim derlemesi. [Vite dokümantasyonu](https://vite.dev/guide/)
-- React Hook Form ve Yup ile form yönetimi ve doğrulama. [React Hook Form dokümantasyonu](https://react-hook-form.com/)
-- Firebase Authentication ile e-posta/şifre oturumu ve Cloud Firestore Lite ile veri erişimi. [Firebase web kurulumu](https://firebase.google.com/docs/web/setup)
-- CSS ile responsive düzen, yerel Inter font dosyaları, SVG ikon sprite ve favicon.
-- Prettier ile kaynak kod biçimlendirmesi.
+1. Install Node.js 22.12+ and run npm ci.
+2. Copy .env.example to .env. Set JWT_SECRET to a randomly generated secret of at least 32 characters. Set ADMIN_PASSWORD to a unique password of 12-128 characters.
+3. Start Docker Desktop, then run docker compose up -d mongo (or supply your MongoDB Atlas URI in MONGODB_URI).
+4. Run npm run seed to create the administrator and import the supplied E-Pharmacy JSON data.
+5. Run npm run dev:server in one terminal and npm run dev in another.
+6. Log in using ADMIN_EMAIL and ADMIN_PASSWORD. The seed defaults to vendor@gmail.com / Clayton Santos for email/name; there is no hard-coded API password.
 
-## Kurulum
+Never commit .env or secrets. ADMIN_PASSWORD is used only by the seed command. Re-running the seed does not overwrite an existing account password or existing imported records.
 
-Node.js 22.12 veya üzeri önerilir. Proje klasöründe aşağıdaki npm komutlarını çalıştırın.
+## Commands
 
-```sh
-npm install
-npm run dev
-```
+| Command            | Purpose                                                    |
+| ------------------ | ---------------------------------------------------------- |
+| npm run dev        | Vite frontend; proxies /api to localhost:3000              |
+| npm run dev:server | API with Node watch mode                                   |
+| npm start          | Production API server                                      |
+| npm run seed       | Idempotent source-data import                              |
+| npm run test:api   | Integration tests against a temporary real MongoDB process |
+| npm run build      | Frontend production build                                  |
 
-Uygulamayı terminalde yazdırılan yerel adresten açın. Firebase yapılandırması ve veri modu tanımlanmamış bir geliştirme ortamında örnek verilerle demo modu açılır.
+The first API test run downloads MongoDB to the tool cache. Tests use a disposable database and never connect to MONGODB_URI.
 
-| Komut                  | İşlev                                         |
-| ---------------------- | --------------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır                |
-| `npm run build`        | Üretim dosyalarını `dist` klasörüne oluşturur |
-| `npm run preview`      | Son üretim derlemesini yerelde sunar          |
-| `npm run format`       | Kaynak kodu ve README dosyasını biçimlendirir |
-| `npm run format:check` | Biçimlendirmeyi kontrol eder                  |
+## API contract
 
-## Demo hesabı
+Successful login returns token, user and expiresIn. Send Authorization: Bearer TOKEN on all remaining endpoints except /api/health. Sessions expire after eight hours. Logout deletes the server session immediately, invalidating that token. Session tokens are kept in browser sessionStorage. A new login is required after expiry; refresh tokens are not implemented.
 
-| Alan    | Değer              |
-| ------- | ------------------ |
-| E-posta | `vendor@gmail.com` |
-| Şifre   | `Pharmacy123!`     |
+| Method | Route               | Result                                                              |
+| ------ | ------------------- | ------------------------------------------------------------------- |
+| POST   | /api/user/login     | Email/password login                                                |
+| GET    | /api/user/user-info | Current administrator                                               |
+| GET    | /api/user/logout    | Invalidate current session                                          |
+| GET    | /api/dashboard      | Totals, last-30-day statistics, five recent customers, transactions |
+| GET    | /api/orders         | Orders, filtering/sorting/pagination                                |
+| GET    | /api/products       | Products and available categories                                   |
+| POST   | /api/products       | Add product                                                         |
+| PUT    | /api/products/:id   | Replace editable product fields                                     |
+| DELETE | /api/products/:id   | Delete product, 204 response                                        |
+| GET    | /api/suppliers      | Suppliers                                                           |
+| POST   | /api/suppliers      | Add supplier                                                        |
+| PUT    | /api/suppliers/:id  | Replace editable supplier fields                                    |
+| GET    | /api/customers      | Customers                                                           |
+| GET    | /api/customers/:id  | Customer, linked orders and transactions                            |
+| PUT    | /api/customers/:id  | Update customer (required by frontend)                              |
+| GET    | /api/health         | 200 when MongoDB is connected, otherwise 503                        |
 
-Demo modunda ürün, tedarikçi ve müşteri değişiklikleri tarayıcının `localStorage` alanında saklanır. Sayfa yenilendiğinde kayıtlar ve açık oturum korunur. Bu veriler kullanılan tarayıcıya aittir. Demo verilerini başlangıca döndürmek için uygulamanın site verilerini tarayıcı ayarlarından temizleyebilirsiniz.
+List responses: { items, total, page, limit, totalPages }; products additionally include categories. Writes return { item }. Errors return { message } and optionally validation errors. Invalid input is 400, missing/expired authentication 401, forbidden origin/role 403, missing or unowned record 404, duplicate record 409 and unexpected failures 500.
 
-Üretim derlemesinin varsayılan veri modu Firebase'dir. Üretim derlemesini örnek verilerle önizlemek için proje kökünde `.env.local` dosyası oluşturup aşağıdaki değeri ekleyin, ardından yeniden derleyin.
+List query parameters: q (or name), page (default 1), limit (default 20, maximum 100), sortBy and order=asc|desc. Products also accept category; orders/suppliers accept status. Default sort is newest createdAt first. Allowed sort fields:
 
-```env
-VITE_DATA_MODE=demo
-```
+- Products: name, price, stock, createdAt
+- Suppliers: name, amount, deliveryDate, createdAt
+- Customers: name, spent, registerDate, createdAt
+- Orders: name, price, date, createdAt
 
-```sh
-npm run build
-npm run preview
-```
+Product body: name, category, stock (nonnegative integer), supplier, price (nonnegative number).
+Supplier body: name, address, company, deliveryDate (YYYY-MM-DD), amount (nonnegative number), status (Active or Deactive).
+Customer body: name, email, address, phone, registerDate (YYYY-MM-DD).
+PUT requires all editable fields. Unknown body fields are rejected. Each database operation is scoped to the authenticated administrator; owner cannot be supplied by clients. Public registration is deliberately absent.
 
-## Firebase bağlantısı
+## Source-data normalization
 
-`.env.example` dosyasını `.env.local` adıyla kopyalayın. Firebase projesindeki web uygulamasının yapılandırmasını kullanarak alanları doldurun.
+The importer reads the supplied E-Pharmacy directory: 60 products, 5 suppliers, 88 customers, 25 orders and 12 income/expense records. Comma-separated amounts and currency prefixes become numbers, dates become ISO dates, suppliers becomes supplier/company, register_date becomes registerDate and order_date becomes date. Heart and Leg map to Medicine while sourceCategory preserves the original category. Shipped and Delivered statuses from the source are preserved.
 
-```env
-VITE_DATA_MODE=firebase
-VITE_FIREBASE_API_KEY=your-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_APP_ID=your-app-id
-```
+Source transactions do not include dates, customer IDs or countries. Missing facts are not invented. Undated transactions are shown but excluded from last-30-day financial totals. Imported products/suppliers without creation dates use an epoch sentinel so import day is not presented as new activity. Customer/order dates retain the supplied historical dates. Orders are linked to a customer only when the source name matches exactly one customer. Unmatched orders remain in the order list but cannot be attributed to a customer history. Country is returned if available; source records currently omit it.
 
-Ortam değişkenlerini güncelledikten sonra geliştirme sunucusunu yeniden başlatın. Üretim ortamındaki değişiklikler için yeniden derleme gerekir.
+The pharmacy locations and reviews JSON files belong to storefront features outside the supplied admin endpoint scope and are not imported.
 
-Firebase projesinde e-posta/şifre sağlayıcısı etkinleştirilmeli ve yönetici hesabı oluşturulmalıdır. Firestore veritabanının güvenlik kuralları, oturum açmış yöneticinin ilgili kayıtlara erişimini tanımlamalıdır. Kullanılan istemci veri yolları aşağıdaki yapıdadır.
+## Deployment
 
-```text
-users/{uid}/products/{id}
-users/{uid}/suppliers/{id}
-users/{uid}/customers/{id}
-users/{uid}/orders/{id}
-users/{uid}/transactions/{id}
-```
+render.yaml defines a Render Node web service using npm ci, npm start and /api/health. It generates JWT_SECRET. Supply MONGODB_URI and CORS_ORIGINS (comma-separated exact frontend origins). TRUST_PROXY=1 supports Render's reverse proxy.
 
-`uid`, Firebase Authentication tarafından verilen kullanıcı kimliğidir. Her koleksiyon bu kullanıcıya ait kayıtları içerir. Ürünlerde `name`, `category`, `stock`, `supplier`, `price` alanları kullanılır. Tedarikçilerde `name`, `address`, `company`, `deliveryDate`, `amount`, `status` alanları bulunur. Müşterilerde `name`, `email`, `address`, `phone`, `registerDate`, `spent` alanları yer alır. Tarih alanları `YYYY-MM-DD` biçimindedir. Örnek kayıtların tam yapısı [src/data/seed.js](src/data/seed.js) dosyasındadır.
+1. Create an Atlas database user and allow network access for the backend deployment.
+2. Connect the repository in Render and create a Blueprint from render.yaml.
+3. Configure the MongoDB URI and frontend origin. Keep ADMIN_PASSWORD out of frontend variables.
+4. Run npm run seed once against the production URI from a trusted local terminal; then remove the seed password from that environment.
+5. Deploy the frontend dist directory separately, with VITE_DATA_MODE=api and VITE_API_URL=https://YOUR-API.onrender.com/api set at build time. Configure the frontend host to rewrite SPA routes to index.html.
+6. Check /api/health, login, a protected list, a write and logout on the live service.
 
-Firebase web yapılandırması, gerçek yönetici hesabı, Firestore güvenlik kuralları ve başlangıç verileri proje bağlantısı aşamasında tamamlanacaktır. Genel değerlendirme kriterlerindeki Firebase koşulu doğrultusunda frontend veri katmanı Firebase istemci SDK'sıyla hazırlanmıştır.
+Deployment configuration is prepared; this repository does not imply that a live service or Atlas cluster has been provisioned.
 
-## Sayfalar ve teknik görev kapsamı
-
-| Rota         | İçerik                                                                               |
-| ------------ | ------------------------------------------------------------------------------------ |
-| `/login`     | E-posta ve şifre doğrulaması, şifre görünürlüğü, asenkron giriş ve hata bildirimleri |
-| `/`          | Oturum durumuna göre yönlendirme                                                     |
-| `/home`      | Dashboard yönlendirmesi                                                              |
-| `/dashboard` | Ürün, tedarikçi ve müşteri sayıları, son müşteriler, gelir/gider listesi             |
-| `/orders`    | Müşteri adına göre filtrelenen sipariş tablosu ve durum etiketleri                   |
-| `/products`  | Ürün adına göre filtreleme, yeni ürün ekleme, düzenleme ve silme                     |
-| `/suppliers` | Tedarikçi adına göre filtreleme, yeni tedarikçi ekleme ve düzenleme                  |
-| `/customers` | Müşteri adına göre filtreleme, sayfalama, müşteri düzenleme ve sipariş geçmişi       |
-
-Yönetim sayfaları oturum gerektirir. Başarılı giriş kullanıcıyı ana panele taşır. Ortak başlık ve yan menü sayfalar arasında gezinmeyi sağlar. Aktif sayfa menüde vurgulanır. Çıkış işlemi oturumu sonlandırır ve giriş sayfasını açar.
-
-Tablolarda sayfalama, boş sonuç bildirimi ve yükleme/hata durumları bulunur. Ürünler en yeni kayıt önce gelecek şekilde sıralanır. Modal formlar mevcut kayıtları doldurur, alanları doğrular ve işlem sırasında tekrar gönderimi engeller. Klavye ile modal içinde gezinilebilir, `Escape` ile kapatılabilir ve kapandıktan sonra odak önceki öğeye döner.
-
-Ürün kategorileri `Medicine`, `Head`, `Hand`, `Dental Care`, `Skin Care`, `Eye Care`, `Vitamins & Supplements`, `Orthopedic Products` ve `Baby Care` olarak tanımlanmıştır.
-
-## Tasarım ve görev kaynakları
-
-Tasarım referansları proje içindeki Figma ekran görüntüleridir. Figma dosyasının bağlantısı paylaşıldığında bu bölüme eklenebilir.
-
-- [Masaüstü ekranları](images/dekstop/)
-- [Tablet ekranları](images/tablet/)
-- [Mobil ekranları](images/mobile/)
-- [UI Kit](images/dekstop/UI%20Kit.png)
-
-Uygulama, verilen FrontEnd yönetim paneli görev metni ve BackEnd veri/işlem gereksinimleri temel alınarak hazırlanmıştır. Bu README içindeki sayfa ve özellik listesi frontend teknik kapsamını özetler.
-
-Düzen 320 pikselden itibaren esnektir. Tablet kırılma noktası 768 piksel, masaüstü kırılma noktası 1440 pikseldir. Dar ekranlarda menü açılır panel içinde gösterilir ve geniş tablolar kendi alanlarında yatay kaydırılabilir.
-
-## Yayına hazırlama
-
-Netlify için derleme komutu `npm run build`, yayın klasörü `dist` olarak ayarlanır. `public/_redirects` dosyası, uygulama rotalarının doğrudan açılmasını ve yenilenmesini destekleyen SPA yönlendirmesini içerir. Firebase ortam değişkenleri hosting servisinin derleme ortamında tanımlanmalıdır.
-
-Canlı yayın ve gerçek Firebase bağlantısı tamamlanmayı beklemektedir. Bu teslimat frontend kaynak kodunu ve yayınlanabilir üretim derlemesi yapılandırmasını içerir.
+Official references: [Express error handling](https://expressjs.com/en/guide/error-handling/), [Mongoose validation](https://mongoosejs.com/docs/validation.html), [Render deployment](https://render.com/docs/deploy-node-express-app).

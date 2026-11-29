@@ -1,4 +1,5 @@
-import { getFirebaseAuth, isDemo } from "./firebase";
+import { getFirebaseAuth, isDemo, dataMode } from "./firebase";
+import { api, observeApiAuth, setToken } from "./api";
 
 export const DEMO_CREDENTIALS = {
   email: "vendor@gmail.com",
@@ -26,6 +27,7 @@ function readDemoSession() {
 }
 
 export function observeAuth(onChange, onError) {
+  if (dataMode === "api") return observeApiAuth(onChange, onError);
   let active = true;
   let unsubscribe = () => {};
 
@@ -67,6 +69,14 @@ export function observeAuth(onChange, onError) {
 
 export async function signIn(email, password) {
   const normalizedEmail = email.trim().toLowerCase();
+  if (dataMode === "api") {
+    const result = await api("/user/login", {
+      method: "POST",
+      body: { email: normalizedEmail, password },
+    });
+    setToken(result.token);
+    return result.user;
+  }
 
   if (isDemo) {
     if (
@@ -98,6 +108,11 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
+  if (dataMode === "api") {
+    await api("/user/logout");
+    setToken(null);
+    return;
+  }
   if (isDemo) {
     try {
       localStorage.removeItem(sessionKey);

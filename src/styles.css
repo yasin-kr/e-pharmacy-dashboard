@@ -703,7 +703,7 @@ tbody tr:hover {
   color: #939497;
   font-size: 14px;
 }
-.transactions-list li {
+.transactions-list tbody tr {
   display: grid;
   grid-template-columns: 100px minmax(0, 1fr) auto;
   gap: 20px;
@@ -868,6 +868,13 @@ tbody tr:hover {
 }
 .orders-table {
   min-width: 950px;
+}
+.order-products {
+  max-width: 250px;
+  overflow-wrap: anywhere;
+}
+.order-products li + li {
+  margin-top: 4px;
 }
 .orders-table th:first-child {
   width: 22%;
@@ -1175,7 +1182,7 @@ tbody tr:hover {
   .recent-customers .cell-ellipsis {
     max-width: 100%;
   }
-  .transactions-list li {
+  .transactions-list tbody tr {
     grid-template-columns: 100px minmax(0, 1fr) auto;
   }
   .demo-indicator {
@@ -1359,7 +1366,7 @@ tbody tr:hover {
   .transactions-date {
     min-height: 46px;
   }
-  .transactions-list li {
+  .transactions-list tbody tr {
     grid-template-columns: 92px minmax(0, 1fr) auto;
     gap: 16px;
     min-height: 51px;
@@ -1460,7 +1467,7 @@ tbody tr:hover {
   .stat-label {
     font-size: 10px;
   }
-  .transactions-list li {
+  .transactions-list tbody tr {
     grid-template-columns: 75px minmax(0, 1fr) auto;
     gap: 10px;
     font-size: 12px;
@@ -1478,4 +1485,25 @@ tbody tr:hover {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.transactions-list {
+  display: block;
+  table-layout: fixed;
+}
+.transactions-list tbody {
+  display: block;
+  width: 100%;
+}
+.transactions-list td {
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.transactions-list .transaction-title {
+  overflow-wrap: anywhere;
+}
+.transactions-list .transaction-amount {
+  text-align: right;
 }

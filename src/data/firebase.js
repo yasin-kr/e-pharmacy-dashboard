@@ -8,9 +8,7 @@ const firebaseConfig = {
 };
 
 const configured = Object.values(firebaseConfig).every(Boolean);
-export const dataMode =
-  environment.VITE_DATA_MODE ||
-  (configured || environment.PROD ? "firebase" : "demo");
+export const dataMode = environment.VITE_DATA_MODE || "api";
 export const isDemo = dataMode === "demo";
 
 let appPromise;

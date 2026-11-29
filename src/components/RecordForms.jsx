@@ -185,9 +185,7 @@ function RecordForm({
 }
 
 export function ProductForm({ record, onSubmit, onClose }) {
-  const categories = [...productCategories];
-  if (record?.category && !categories.includes(record.category))
-    categories.push(record.category);
+  const categories = productCategories;
 
   const schema = yup.object({
     name: requiredText("Product name"),

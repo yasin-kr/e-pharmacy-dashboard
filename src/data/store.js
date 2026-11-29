@@ -1,4 +1,5 @@
-import { getFirebaseDatabase, isDemo } from "./firebase";
+import { getFirebaseDatabase, isDemo, dataMode } from "./firebase";
+import { api, allRecords } from "./api";
 import { createSeedData } from "./seed";
 
 export const collectionNames = [
@@ -122,6 +123,23 @@ function selectFields(collectionName, values) {
 
 export async function loadStore(uid) {
   requireUser(uid);
+  if (dataMode === "api") {
+    const [products, suppliers, customers, orders, dashboard] =
+      await Promise.all([
+        allRecords("products"),
+        allRecords("suppliers"),
+        allRecords("customers"),
+        allRecords("orders"),
+        api("/dashboard"),
+      ]);
+    return {
+      products,
+      suppliers,
+      customers,
+      orders,
+      transactions: dashboard.transactions,
+    };
+  }
   if (isDemo) {
     return withDemoLock(() => {
       const data = readDemoData();
@@ -156,6 +174,13 @@ export async function loadStore(uid) {
 
 export async function addRecord(uid, collectionName, values) {
   requireUser(uid);
+  if (dataMode === "api")
+    return (
+      await api("/" + collectionName, {
+        method: "POST",
+        body: selectFields(collectionName, values),
+      })
+    ).item;
   const record = {
     ...selectFields(collectionName, values),
     createdAt: Date.now(),
@@ -181,6 +206,13 @@ export async function addRecord(uid, collectionName, values) {
 
 export async function updateRecord(uid, collectionName, id, values) {
   requireUser(uid);
+  if (dataMode === "api")
+    return (
+      await api("/" + collectionName + "/" + encodeURIComponent(id), {
+        method: "PUT",
+        body: selectFields(collectionName, values),
+      })
+    ).item;
   const changes = selectFields(collectionName, values);
 
   if (isDemo) {
@@ -207,6 +239,12 @@ export async function updateRecord(uid, collectionName, id, values) {
 
 export async function removeRecord(uid, collectionName, id) {
   requireUser(uid);
+  if (dataMode === "api") {
+    await api("/" + collectionName + "/" + encodeURIComponent(id), {
+      method: "DELETE",
+    });
+    return id;
+  }
 
   if (isDemo) {
     return withDemoLock(() => {
