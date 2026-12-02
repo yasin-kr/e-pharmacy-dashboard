@@ -9,8 +9,7 @@ React pharmacy administrator dashboard with Firebase Authentication and private 
 
 - [Original frontend technical task](docs/frontend-requirements.txt)
 - [Original backend technical task](docs/backend-requirements.txt)
-- [Acceptance criteria and architecture](docs/acceptance.md)
-- Supplied mockups: [desktop](images/dekstop), [tablet](images/tablet), [mobile](images/mobile). The visual design was intentionally revised; these files document the original reference. No Figma URL was supplied.
+- The visual design was intentionally revised from supplied desktop, tablet and mobile mockups. Reference screenshots are kept locally and excluded from Git. No Figma URL was supplied.
 - Technologies: React, Vite, React Router, React Hook Form, Yup, Firebase Auth, Firestore, Express, MongoDB/Mongoose, JWT, Playwright.
 
 ## Firebase setup
