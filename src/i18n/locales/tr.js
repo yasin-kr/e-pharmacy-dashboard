@@ -1,4 +1,10 @@
 export default {
+  "Last 30 days": "Son 30 gün",
+  "New products": "Yeni ürünler",
+  "New suppliers": "Yeni tedarikçiler",
+  "New customers": "Yeni müşteriler",
+  "Undated transactions are excluded.":
+    "Tarihi bilinmeyen işlemler hesaba katılmaz.",
   Dashboard: "Yönetim Paneli",
   "All orders": "Tüm Siparişler",
   "All products": "Tüm Ürünler",

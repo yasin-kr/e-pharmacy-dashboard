@@ -100,6 +100,9 @@ export async function seed({ email, password, name = "Clayton Santos" }) {
     amount: money(r.amount),
     type: r.type,
     ...(r.email ? { email: r.email } : {}),
+    ...(r.email && customers.filter((c) => c.email === r.email).length === 1
+      ? { customerId: customers.find((c) => c.email === r.email)._id }
+      : {}),
     ...(r.date ? { date: new Date(date(r.date)) } : {}),
   }));
   return counts;

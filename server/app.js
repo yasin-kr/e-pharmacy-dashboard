@@ -29,6 +29,7 @@ export function createApp({
   jwtSecret,
   origins = ["http://localhost:5173"],
   trustProxy = false,
+  revision = null,
 } = {}) {
   if (!jwtSecret || jwtSecret.length < 32)
     throw new Error("JWT_SECRET must contain at least 32 characters.");
@@ -56,6 +57,7 @@ export function createApp({
   app.get("/api/health", (_req, res) =>
     res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({
       status: mongoose.connection.readyState === 1 ? "ok" : "unavailable",
+      revision,
     }),
   );
   app.post(
@@ -251,7 +253,7 @@ export function createApp({
       }),
       Transaction.find({
         owner: req.owner,
-        $or: [{ customerId: customer._id }, { email: customer.email }],
+        customerId: customer._id,
       }).sort({ date: -1 }),
     ]);
     res.json({ customer, orders, transactions });

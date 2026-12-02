@@ -7,6 +7,7 @@ const app = createApp({
     .split(",")
     .map((s) => s.trim()),
   trustProxy: process.env.TRUST_PROXY === "1" ? 1 : false,
+  revision: process.env.RENDER_GIT_COMMIT || null,
 });
 if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is required.");
 await mongoose.connect(process.env.MONGODB_URI, {

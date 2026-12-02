@@ -256,6 +256,50 @@ test("supplier create/update and customer update/detail history", async () => {
     true,
   );
 });
+test("customer history never attributes transactions by a shared email", async () => {
+  const customer = await Customer.findOne({ owner: admin._id });
+  const otherCustomer = await Customer.create({
+    owner: admin._id,
+    name: customer.name,
+    email: customer.email,
+    address: customer.address,
+    phone: customer.phone,
+    registerDate: customer.registerDate,
+    spent: 0,
+  });
+  const linked = await Transaction.create({
+    owner: admin._id,
+    customerId: customer._id,
+    title: "Linked payment",
+    email: customer.email,
+    type: "Income",
+    amount: 5,
+  });
+  const unlinked = await Transaction.create({
+    owner: admin._id,
+    title: "Ambiguous payment",
+    email: customer.email,
+    type: "Income",
+    amount: 9,
+  });
+  const first = (
+    await request(app)
+      .get("/api/customers/" + customer.id)
+      .set(auth())
+      .expect(200)
+  ).body;
+  const second = (
+    await request(app)
+      .get("/api/customers/" + otherCustomer.id)
+      .set(auth())
+      .expect(200)
+  ).body;
+  assert.ok(first.transactions.some((item) => item.id === linked.id));
+  assert.ok(!first.transactions.some((item) => item.id === unlinked.id));
+  assert.equal(second.transactions.length, 0);
+  await Customer.deleteOne({ _id: otherCustomer._id });
+});
+
 test("dashboard includes totals and only dated last-30-day transactions", async () => {
   await Transaction.create({
     owner: admin._id,

@@ -8,7 +8,7 @@ const firebaseConfig = {
 };
 
 const configured = Object.values(firebaseConfig).every(Boolean);
-export const dataMode = environment.VITE_DATA_MODE || "api";
+export const dataMode = environment.VITE_DATA_MODE || "firebase";
 export const isDemo = dataMode === "demo";
 
 let appPromise;
@@ -37,19 +37,25 @@ async function getFirebaseApp() {
 
 export async function getFirebaseAuth() {
   const app = await getFirebaseApp();
-  authPromise ??= import("firebase/auth").then((sdk) => ({
-    auth: sdk.getAuth(app),
-    sdk,
-  }));
+  authPromise ??= import("firebase/auth").then((sdk) => {
+    const auth = sdk.getAuth(app);
+    if (environment.VITE_USE_FIREBASE_EMULATORS === "true")
+      sdk.connectAuthEmulator(auth, "http://127.0.0.1:9099", {
+        disableWarnings: true,
+      });
+    return { auth, sdk };
+  });
   return authPromise;
 }
 
 export async function getFirebaseDatabase() {
   const app = await getFirebaseApp();
-  databasePromise ??= import("firebase/firestore/lite").then((sdk) => ({
-    db: sdk.getFirestore(app),
-    sdk,
-  }));
+  databasePromise ??= import("firebase/firestore/lite").then((sdk) => {
+    const db = sdk.getFirestore(app);
+    if (environment.VITE_USE_FIREBASE_EMULATORS === "true")
+      sdk.connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    return { db, sdk };
+  });
   return databasePromise;
 }
 

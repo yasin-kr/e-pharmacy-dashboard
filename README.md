@@ -1,11 +1,47 @@
 # E-Pharmacy Dashboard
 
-React frontend and Express/MongoDB API for a pharmacy administrator. The default data mode is now **api**. The optional legacy demo/Firebase adapters remain available through VITE_DATA_MODE.
+React pharmacy administrator dashboard with Firebase Authentication and private Firestore collections. The default data mode is **firebase**. A separately tested Express/MongoDB API is retained for the backend assignment (`VITE_DATA_MODE=api`); demo mode is for offline previews only.
 
-## Local setup
+- Live frontend: https://e-pharmacy-yasin-kr.web.app
+- Live REST API: https://e-pharmacy-api-na5j.onrender.com/api/health
+
+## Requirements and design references
+
+- [Original frontend technical task](docs/frontend-requirements.txt)
+- [Original backend technical task](docs/backend-requirements.txt)
+- [Acceptance criteria and architecture](docs/acceptance.md)
+- Supplied mockups: [desktop](images/dekstop), [tablet](images/tablet), [mobile](images/mobile). The visual design was intentionally revised; these files document the original reference. No Figma URL was supplied.
+- Technologies: React, Vite, React Router, React Hook Form, Yup, Firebase Auth, Firestore, Express, MongoDB/Mongoose, JWT, Playwright.
+
+## Firebase setup
+
+Firebase project: `e-pharmacy-yasin-kr`; Standard Firestore region: `europe-west3` (Frankfurt).
+
+1. Run `npm ci`. Copy `.env.example` to `.env`.
+2. Run `npx -y firebase-tools@latest login`. Select your own project in `.firebaserc` when forking.
+3. Fetch web config with `npx -y firebase-tools@latest apps:sdkconfig WEB APP_ID --project PROJECT_ID`; copy apiKey/authDomain/projectId/appId to the corresponding VITE_FIREBASE variables.
+4. Use a Standard Firestore database. This project's selected location is Frankfurt (`europe-west3`). Deploy rules and email/password auth with `npx -y firebase-tools@latest deploy --only auth,firestore`.
+5. Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 12 characters in `.env`. Set `FIREBASE_USE_CLI_LOGIN=true` to use your trusted local Firebase CLI session, or provide Application Default Credentials. Run `npm run seed:firebase`. The importer creates an admin claim and imports the supplied records idempotently; it never resets existing account passwords.
+6. Run `npm run dev`. Credentials are not included in the frontend bundle. Sign in with the seeded account.
+7. Publish with `npm run build` and `npx -y firebase-tools@latest deploy --only hosting`.
+
+All collections live below `users/{uid}` and require that UID plus a trusted admin claim. Customers can be edited but not created/deleted from the browser; orders and transactions are read-only. Product/supplier creation timestamps use the server clock. Calendar dates are Firestore timestamps and are converted to YYYY-MM-DD at the UI boundary.
+
+## Verification
+
+- `npm run build` — production bundle.
+- `npm run format:check` — source formatting.
+- `npm run test:ui` — translated component rendering.
+- `npm run test:api` — isolated MongoDB API integration tests.
+- `npm run test:browser` — Chrome, real isolated API, CRUD, session persistence, protected routes, valid HTML and 320/375/768/1440px layouts. Chrome must be installed.
+- `npm run test:rules` — Firestore emulator tests for owner/admin isolation, invalid writes, immutable fields and read-only records. Requires Java 21+ on PATH.
+
+Tests never connect to the production MongoDB database. Firebase rules tests use only the `demo-e-pharmacy` emulator project.
+
+## Alternative Express/MongoDB setup
 
 1. Install Node.js 22.12+ and run npm ci.
-2. Copy .env.example to .env. Set JWT_SECRET to a randomly generated secret of at least 32 characters. Set ADMIN_PASSWORD to a unique password of 12-128 characters.
+2. Set VITE_DATA_MODE=api in .env. Set JWT_SECRET to a randomly generated secret of at least 32 characters. Set ADMIN_PASSWORD to a unique password of 12-128 characters.
 3. Start Docker Desktop, then run docker compose up -d mongo (or supply your MongoDB Atlas URI in MONGODB_URI).
 4. Run npm run seed to create the administrator and import the supplied E-Pharmacy JSON data.
 5. Run npm run dev:server in one terminal and npm run dev in another.
@@ -82,6 +118,6 @@ render.yaml defines a Render Node web service using npm ci, npm start and /api/h
 5. Deploy the frontend dist directory separately, with VITE_DATA_MODE=api and VITE_API_URL=https://YOUR-API.onrender.com/api set at build time. Configure the frontend host to rewrite SPA routes to index.html.
 6. Check /api/health, login, a protected list, a write and logout on the live service.
 
-Deployment configuration is prepared; this repository does not imply that a live service or Atlas cluster has been provisioned.
+Existing Express/MongoDB deployment: https://e-pharmacy-api-na5j.onrender.com. The health endpoint is `/api/health`; its `revision` identifies the deployed Render commit when available. Firebase Hosting is deployed separately from this service.
 
 Official references: [Express error handling](https://expressjs.com/en/guide/error-handling/), [Mongoose validation](https://mongoosejs.com/docs/validation.html), [Render deployment](https://render.com/docs/deploy-node-express-app).

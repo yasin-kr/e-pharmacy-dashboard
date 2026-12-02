@@ -7,13 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "prettier --write src server index.html vite.config.js package.json README.md render.yaml compose.yaml",
-    "format:check": "prettier --check src server index.html vite.config.js package.json README.md render.yaml compose.yaml",
+    "format": "prettier --write src server index.html vite.config.js package.json README.md render.yaml compose.yaml tests scripts playwright.config.js firebase.json firestore.indexes.json docs/acceptance.md",
+    "format:check": "prettier --check src server index.html vite.config.js package.json README.md render.yaml compose.yaml tests scripts playwright.config.js firebase.json firestore.indexes.json docs/acceptance.md",
     "start": "node server/index.js",
     "dev:server": "node --watch server/index.js",
     "seed": "node server/seed.js",
     "test:api": "node --test --test-concurrency=1 server/api.test.js",
-    "test:ui": "node tests/ui.test.mjs"
+    "test:ui": "node tests/ui.test.mjs",
+    "test:browser": "playwright test",
+    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-e-pharmacy \"node --test tests/firestore.test.mjs\"",
+    "seed:firebase": "node scripts/seed-firebase.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -34,10 +37,18 @@
     "yup": "^1.7.1"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.13.6"
+    "@grpc/grpc-js": "^1.13.6",
+    "tar": "^8.0.2"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@google-cloud/firestore": "^9.4.1",
+    "@playwright/test": "^1.65.2",
     "@vitejs/plugin-react": "^6.3.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.37.0",
+    "google-auth-library": "^11.3.4",
+    "html-validate": "^11.24.0",
     "mongodb-memory-server": "^11.4.0",
     "prettier": "^3.10.1",
     "supertest": "^7.3.2",

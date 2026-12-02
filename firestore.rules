@@ -1,0 +1,67 @@
+rules_version = '2';
+// Private data: /users/{uid}/{collection}/{id}. A trusted seed sets admin claims.
+// products: name/category/supplier strings <=120, stock integer, price number,
+// createdAt timestamp (immutable); optional imported photo/sourceCategory/sourceKey.
+// suppliers: name/company <=120, address <=240, deliveryDate timestamp,
+// amount number, status enum, createdAt timestamp (immutable), optional sourceKey.
+// customers: name <=120, email <=254, address <=240, phone <=30,
+// registerDate timestamp; imported spent/country/photo/avatar/sourceKey/createdAt
+// are immutable. Orders and transactions are read-only imported records.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.admin == true;
+    }
+    function text(value, max) { return value is string && value.size() > 0 && value.size() <= max; }
+    function money(value) { return value is number && value >= 0 && value <= 9007199254740991; }
+    function optionalText(d, key, max) { return !(key in d) || text(d[key],max); }
+    function product(d) {
+      return d.keys().hasAll(['name','category','supplier','stock','price','createdAt'])
+        && d.keys().hasOnly(['name','category','supplier','stock','price','createdAt','photo','sourceCategory','sourceKey'])
+        && text(d.name,120) && text(d.supplier,120)
+        && d.category in ['Medicine','Head','Hand','Dental Care','Skin Care','Eye Care','Vitamins & Supplements','Orthopedic Products','Baby Care']
+        && d.stock is int && money(d.stock) && money(d.price) && d.createdAt is timestamp
+        && optionalText(d,'photo',2048) && optionalText(d,'sourceCategory',120) && optionalText(d,'sourceKey',200);
+    }
+    function supplier(d) {
+      return d.keys().hasAll(['name','address','company','deliveryDate','amount','status','createdAt'])
+        && d.keys().hasOnly(['name','address','company','deliveryDate','amount','status','createdAt','sourceKey'])
+        && text(d.name,120) && text(d.address,240) && text(d.company,120)
+        && d.deliveryDate is timestamp && money(d.amount)
+        && d.status in ['Active','Deactive'] && d.createdAt is timestamp && optionalText(d,'sourceKey',200);
+    }
+    function customer(d) {
+      return d.keys().hasAll(['name','email','address','phone','registerDate','spent','createdAt'])
+        && d.keys().hasOnly(['name','email','address','phone','registerDate','spent','createdAt','country','photo','avatar','sourceKey'])
+        && text(d.name,120) && text(d.email,254) && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && text(d.address,240) && text(d.phone,30) && d.phone.matches('^[+]?([ ().-]*[0-9]){7,15}[ ().-]*$')
+        && d.registerDate is timestamp && money(d.spent) && d.createdAt is timestamp
+        && optionalText(d,'country',120) && optionalText(d,'photo',2048) && optionalText(d,'sourceKey',200)
+        && (!('avatar' in d) || (d.avatar is int && d.avatar >= 0 && d.avatar <= 100));
+    }
+    match /users/{uid}/products/{id} {
+      allow read: if admin(uid);
+      allow create: if admin(uid) && product(request.resource.data)
+        && request.resource.data.keys().hasOnly(['name','category','supplier','stock','price','createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin(uid) && product(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','category','supplier','stock','price']);
+      allow delete: if admin(uid);
+    }
+    match /users/{uid}/suppliers/{id} {
+      allow read: if admin(uid);
+      allow create: if admin(uid) && supplier(request.resource.data)
+        && request.resource.data.keys().hasOnly(['name','address','company','deliveryDate','amount','status','createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow update: if admin(uid) && supplier(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','address','company','deliveryDate','amount','status']);
+    }
+    match /users/{uid}/customers/{id} {
+      allow read: if admin(uid);
+      allow update: if admin(uid) && customer(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email','address','phone','registerDate']);
+    }
+    match /users/{uid}/orders/{id} { allow read: if admin(uid); }
+    match /users/{uid}/transactions/{id} { allow read: if admin(uid); }
+  }
+}

@@ -1,0 +1,68 @@
+BackEnd
+Veritabanı için Proje Verileri - E-Pharmacy.zip
+Genel Bilgiler
+"● API endpoint'lerinin oluşturulması: Farklı frontend isteklerini işlemek için API endpoint'lerinin oluşturulması gerekmektedir, örneğin sisteme giriş, veri alma ve kaydetme gibi işlemler.
+● Kimlik doğrulama ve yetkilendirme: Kullanıcı kimlik doğrulama ve yetkilendirme mekanizmalarını sağlamak.
+● Veri depolama: Panolar, sütunlar ve kartlar hakkında bilgi depolamak için veritabanı yapısını ve modelleri tasarlamak. Bu verilerin okunması, güncellenmesi ve silinmesi için mekanizmalar sağlamak.
+● Veri doğrulama ve işleme: Veritabanına kaydedilmeden önce gelen verilerin doğruluğunu ve bütünlüğünü doğrulamak. Hataları işlemek ve geçersiz girişler hakkında kullanıcıya bildirimler göndermek.
+● Frontend isteklerinin işlenmesi: Frontend'den gönderilen istekleri işlemek ve bu isteklere bağlı olarak uygun işlemleri gerçekleştirmek. Örneğin, yeni panolar oluşturmak, sütun eklemek, kartları güncellemek vb.
+● Veritabanı entegrasyonu: Veritabanına bağlanmayı sağlamak ve verileri almak, kaydetmek ve güncellemek için sorgular çalıştırmak."
+Temel Sürüm
+Uygulamanın temel mimarisinin oluşturulması ve yapılandırılması:
+Geliştirme sunucusunu başlatmak, gerekli modülleri bağlamak ve CORS'u yapılandırmak.
+"Error handling ve server response:
+● Sunucuda hata işleme ve kullanıcıya anlaşılır hata mesajları iletilmesini sağlamak.
+● Sunucu yanıtlarını uygun HTTP durum kodları ve istek durum mesajları ile sağlamak (örneğin, 200 OK, 400 Bad Request, 401 Unauthorized, 500 Internal Server Error vb.)."
+MongoDB'yi projeye başlatmak ve bağlamak.
+Backend'i hosting üzerinde dağıtmak - Render veya benzeri bir platform.
+Yönlendirmeleri yapılandırma:	Yöntem 	Yönlendirme Yolu	Eylem:
+Kimlik doğrulama ve yetkilendirme
+"Kullanıcıların kimlik doğrulama ve yetkilendirme mekanizmalarını uygulamak:
+1. Verilerin doğrulamasını yapmak, e-posta adresi ve şifre formatlarının doğruluğunu kontrol etmek.
+2. Var olan hesaplarla giriş yapma imkanı sağlamak:
+- Kullanıcı giriş noktası (login endpoint) oluşturmak."	POST	/api/user/login	"Kullanıcıdan giriş için gerekli verilerin alınması (elektronik posta adresi ve şifre).
+
+Veri doğrulamasının yapılması:
+✔ Elektronik posta adresinin geçerliliğinin kontrolü (doğru formatta olup olmadığını kontrol etme).
+✔ Şifrenin güvenlik kriterlerine ve formata uygunluğunun kontrolü (belirtilmişse).
+✔ Kullanıcı hesabının var olup olmadığının, girilen elektronik posta adresiyle kontrol edilmesi.
+✔ Girilen şifrenin, bu hesap için saklanan şifreyle uyumlu olup olmadığının kontrolü.
+
+Hesap mevcutsa ve şifre doğruysa:
+✔ Kullanıcı doğrulaması yapılır.
+✔ Kullanıcıya, sonraki sunucu istekleri için bir kimlik doğrulama token'ı verilir.
+
+Başarısız giriş denemesi (yanlış e-posta veya şifre) durumunda, kullanıcıya uygun hata mesajı gönderilir."
+"Token mekanizmasını uygulamak:
+- İstemci tarafındaki istekler için yetkilendirme için bir token mekanizması oluşturun.
+- Yetkilendirmeyi gerektiren kaynaklara erişimi korumak (örneğin, panolar ve öğeler oluşturma / düzenleme / silme)."			"✦ Token Generation: • Başarılı kimlik doğrulaması (kullanıcı giriş yaptıktan sonra) bir token (genellikle JWT - JSON Web Token) oluşturulur. • Token, kullanıcı kimliği, kullanıcı rolü ve diğer bilgileri içerebilir. • Token, sunucuda gizli bir anahtar ile imzalanır.
+✦ Sending Tokens: • Oluşturulduktan sonra token, istemciye gönderilir. • İstemci, bu token'ı genellikle yerel depolamada saklar.
+✦ Using Tokens in Requests: • Her korumalı kaynağa yapılan istekte, token isteğin başlıklarına eklenir. • Örneğin, Authorization başlığında Bearer ön ekiyle birlikte.
+✦ Token Verification on Server: • Sunucu, gelen istekte token'ı başlıktan okur. • Sunucu, token'ın imzasını gizli anahtarıyla doğrular. • Token geçerliyse, sunucu token'dan kimlik bilgilerini çıkarır (örneğin, kullanıcı kimliği).
+✦ Resource Protection: • Kimlik doğrulaması gerektiren kaynaklar için (örneğin, oluşturma/düzenleme/silme), sunucu öncelikle token'ın varlığını ve geçerliliğini kontrol eder. • Token geçersiz veya eksikse, sunucu hata kodu (örneğin, 401 Unauthorized) ile yanıt gönderir. • Token geçerliyse ancak kullanıcı, belirli bir kaynağa erişim iznine sahip değilse, sunucu yine de hata kodu (örneğin, 403 Forbidden) ile yanıt döner.
+✦ Token Refresh: • Güvenlik amacıyla token'lar sınırlı bir süre geçerlidir. • Bu durumda, kullanıcıyı tekrar giriş yapmaya zorlamadan, ana token (access token) için kısa bir geçerlilik süresi ve daha uzun geçerlilik süresine sahip yenilenebilir token (refresh token) kullanılabilir."
+Kullanıcı için çıkış fonksiyonunu uygulamak	 GET 	/api/user/logout	"Session Termination:Token tabanlı kimlik doğrulaması kullanılıyorsa, token kara listeye alınabilir (uygulamaya bağlı olarak).
+İstemciye yanıt: Çıkış işleminin başarılı bir şekilde tamamlandığını belirten yanıt gönderilir."
+Kullanıcı bilgilerini almak 	 GET 	/api/user/user-info	Kullanıcı adı döndürür: Clayton Santos ve kullanıcı e-posta adresi: vendor@gmail.com.
+Dashboard
+Kullanıcı bilgilerini almak, son 30 günün istatistikleri, son müşterilerin listesi, gelir ve giderler listesi.	GET	/api/dashboard	"Bu endpoint, uygulamanın ana sayfası için özet bilgi döndürmelidir.
+● Döndürür:
+✔ ""Tüm ürünler"", ""Tüm tedarikçiler"", ""Tüm müşteriler"" için uygun sayısal göstergeler
+✔ Son müşterilerin listesi, isim, e-posta, harcanan tutar ve ülke dahil olmak üzere bilgileriyle
+✔ Gelirler ve giderler listesi, başlık, e-posta (eğer müşteri ise), tutar ve işlem türü (gelir veya gider) hakkında bilgiler"
+Bir müşteri hakkında detaylı bilgi almak.	GET	/api/customers/:customerId	Bu endpoint, belirli bir müşteri hakkında ayrıntılı bilgi döndürür ve işlem geçmişini içerir.
+Order
+Sipariş listesini almak.	GET	/api/orders	Bu endpoint, tüm siparişlerin listesini ve her siparişin gerekli tüm bilgilerini döndürür, bunlar şunlardır: User Name, Filter, All orders, User Info, Address, Products, Order date, Price, Status ve Action.
+Siparişleri sıralamak ve filtrelemek.	GET	/api/orders? 	Bu endpoint, sıralama ve filtreleme query parametrelerini alır ve ardından sipariş listesini belirtilen parametrelere göre filtreler ve sıralar. Sonuç, filtrelenmiş ve sıralanmış bir liste olarak döndürülür.
+Product
+Ürünlerin ve mevcut kategorilerin listesini almak.	GET	/api/products	Bu endpoint, "ProductList" sayfası için gerekli tüm bilgilerle birlikte tüm ürünlerin ve kategorilerin listesini döndürmelidir. Veriler, Product Info, Category, Stock, Suppliers, Price ve Action içermelidir.
+Ürünleri sıralamak ve filtrelemek.	GET	/api/products?	Bu endpoint, ürünler için sıralama ve filtreleme parametrelerini kabul eder ve ardından verilen parametrelere göre ürün listesini filtreler ve sıralar. Sonuç, filtrelenmiş ve sıralanmış bir liste olarak döndürülür.
+Yeni ürün eklemek.	POST	/api/products	Bu endpoint, kullanıcıya yeni bir ürün ekleme imkânı tanır. Kullanıcı, yeni ürün verilerini gönderir ve backend, bu ürünü listeye ekler.
+Ürün bilgilerini düzenlemek.	PUT	/api/products/:productId	Bu endpoint, kullanıcıya belirli bir ürün hakkında bilgi düzenleme ve güncelleme imkânı tanır. Kullanıcı, ürün kimliğini (productId) ve ürünle ilgili verileri (Product Info, Category, Stock, Suppliers, Price) gönderir.
+Ürün verilerini silmek.	DEL	/api/products/:productId	Bu endpoint, kullanıcıya belirli bir ürün hakkında bilgiyi silme imkânı tanır. Kullanıcı, ürün kimliğini (productId) gönderir.
+Supplier
+Suppliers List (Tedarikçi Listesi)	GET	/api/suppliers	Bu endpoint, "Suppliers List" sayfası için gerekli tüm bilgilerle birlikte tüm tedarikçilerin listesini döndürmelidir. Veriler, Suppliers Info, Address, Company, Delivery date, Ammount, Status içermelidir.
+Yeni tedarikçi eklemek.	POST	/api/suppliers	Bu endpoint, kullanıcıya yeni bir tedarikçi ekleme imkânı tanır. Kullanıcı, tedarikçi bilgilerini (Suppliers Info), adresini (Address), şirket adını (Company), teslimat tarihini (Delivery date), miktarı (Ammount) ve durumu (Status) içerir.
+Tedarikçi bilgilerini düzenlemek.	PUT	/api/suppliers/:supplierId	Bu endpoint, kullanıcıya mevcut bir tedarikçiyi supplierId'sine göre düzenleme imkânı tanır. Kullanıcı, güncellenmesi gereken verileri (Suppliers Info), adresi (Address), şirket adını (Company), teslimat tarihini (Delivery date), miktarı (Ammount) ve durumu (Status) içerir.
+Customer
+Customers List (Müşteri Listesi)	GET	/api/customers	Tüm müşterilerin listesine, verileri dahil edilerek erişim sağlanabilir.

@@ -21,6 +21,7 @@ const dateFields = {
   suppliers: "deliveryDate",
   customers: "registerDate",
   orders: "date",
+  transactions: "date",
 };
 
 let demoQueue = Promise.resolve();
@@ -138,6 +139,7 @@ export async function loadStore(uid) {
       customers,
       orders,
       transactions: dashboard.transactions,
+      last30Days: dashboard.last30Days,
     };
   }
   if (isDemo) {
@@ -172,6 +174,22 @@ export async function loadStore(uid) {
   return Object.fromEntries(collections);
 }
 
+export async function loadCustomerDetails(uid, id) {
+  requireUser(uid);
+  if (dataMode === "api") return api("/customers/" + encodeURIComponent(id));
+  const data = await loadStore(uid);
+  const customer = data.customers.find((item) => item.id === id);
+  if (!customer)
+    throw new Error(
+      "This record no longer exists. Refresh the list and try again.",
+    );
+  return {
+    customer,
+    orders: data.orders.filter((item) => item.customerId === id),
+    transactions: data.transactions.filter((item) => item.customerId === id),
+  };
+}
+
 export async function addRecord(uid, collectionName, values) {
   requireUser(uid);
   if (dataMode === "api")
@@ -197,9 +215,15 @@ export async function addRecord(uid, collectionName, values) {
   }
 
   const { db, sdk } = await getFirebaseDatabase();
+  const firestoreRecord = { ...record, createdAt: sdk.serverTimestamp() };
+  const dateField = dateFields[collectionName];
+  if (dateField)
+    firestoreRecord[dateField] = sdk.Timestamp.fromDate(
+      new Date(record[dateField] + "T00:00:00Z"),
+    );
   const reference = await sdk.addDoc(
     sdk.collection(db, "users", uid, collectionName),
-    record,
+    firestoreRecord,
   );
   return { ...record, id: reference.id };
 }
@@ -233,7 +257,16 @@ export async function updateRecord(uid, collectionName, id, values) {
   }
 
   const { db, sdk } = await getFirebaseDatabase();
-  await sdk.updateDoc(sdk.doc(db, "users", uid, collectionName, id), changes);
+  const firestoreChanges = { ...changes };
+  const dateField = dateFields[collectionName];
+  if (dateField)
+    firestoreChanges[dateField] = sdk.Timestamp.fromDate(
+      new Date(changes[dateField] + "T00:00:00Z"),
+    );
+  await sdk.updateDoc(
+    sdk.doc(db, "users", uid, collectionName, id),
+    firestoreChanges,
+  );
   return { ...changes, id };
 }
 

@@ -6,7 +6,10 @@ dist/
 *.local
 *.log
 .DS_Store
-/images/
+.tools/
+.firebase/
+*-debug.log
+service-account*.json
 .codex/
 .agents/
 AGENTS.md

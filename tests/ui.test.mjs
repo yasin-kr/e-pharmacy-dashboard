@@ -172,6 +172,33 @@ test("header uses current route and number/date formatting follows locale", asyn
   assert.match(formatDate("2026-11-30", false, "tr-TR"), /Kasım/);
 });
 
+test("last-30-day summary excludes undated, old and future financial records", async () => {
+  const { last30Days } = await load("utils/statistics.js");
+  const now = Date.UTC(2026, 11, 2);
+  const summary = last30Days(
+    {
+      products: [{ createdAt: now }],
+      suppliers: [{ createdAt: 0 }],
+      customers: [{ registerDate: "2026-11-25" }],
+      transactions: [
+        { type: "Income", amount: 10, date: "2026-11-25" },
+        { type: "Expense", amount: -3, date: "2026-11-25" },
+        { type: "Income", amount: 100 },
+        { type: "Income", amount: 100, date: "2020-01-01" },
+        { type: "Income", amount: 100, date: "2099-01-01" },
+      ],
+    },
+    now,
+  );
+  assert.deepEqual(summary, {
+    products: 1,
+    suppliers: 0,
+    customers: 1,
+    income: 10,
+    expenses: 3,
+  });
+});
+
 test("semantic badges and primary button text meet AA contrast", () => {
   function luminance(hex) {
     const rgb = hex

@@ -1,5 +1,5 @@
 import { useTranslation } from "../i18n/useTranslation";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { navigation } from "./navigation";
 import Icon from "./Icon";
@@ -23,7 +23,9 @@ export default function Header({ menuOpen, onOpenMenu, onLogout, loggingOut }) {
         <Icon name="menu" />
       </button>
       <div className="header-titles">
-        <span className="workspace-label">E-Pharmacy</span>
+        <Link className="workspace-label" to="/dashboard">
+          E-Pharmacy / {t("Dashboard")}
+        </Link>
         <h1>{t(title)}</h1>
         <span className="mobile-header-email" title={user?.email}>
           {user?.email}

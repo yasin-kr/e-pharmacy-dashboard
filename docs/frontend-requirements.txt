@@ -1,0 +1,158 @@
+FrontEnd
+Yönetim Paneli
+Genel Bilgi
+Dashboard sayfası için gelirler, giderler ve diğer eczane istatistikleri hakkında bilgi gösteren bir React web uygulaması geliştirin. Dashboard sayfasının tasarımı sağlanacaktır ve bu tasarım hem görünüm hem de işlevsellik açısından doğru şekilde uygulanmalıdır.
+"Mobil cihazlar hariç, uyumlu (responsive) tasarım. Kırılma noktaları:
+mobile: 320px'den itibaren esnek (fluid) tasarım, 375px'den itibaren uyumlu (responsive) hale gelir;
+tablet: 768px'den itibaren;
+desktop: 1440px'den itibaren.
+Tasarım geçerli (valid) olmalıdır.
+
+✔ Yazı tiplerinin bağlantısını gerçekleştirin.
+✔ Vektör ve raster grafiklerin boyutlarını optimize edin.
+✔ Retina ekranlar için görüntü desteği sağlayın.
+✔ Görsellerin yüklenmesini optimize edin.
+✔ Tüm ikonları sprite üzerinden bağlayın.
+✔ Sayfa favicon'unun görüntülenmesini ekleyin."
+Projede çalışmak için kaynaklar
+"✓ Formlarla çalışma ve doğrulama (validation): https://react-hook-form.com/
+✓ Alanlardaki verileri gerektiğinde “...” ile kısaltma: https://www.npmjs.com/package/react-ellipsis-text
+✓ UI Kütüphaneleri: https://mui.com/x/react-date-pickers/getting-started/ ,  https://blueprintjs.com/  "
+YETKİSİZ kullanıcı
+LoginPage
+"Bir form öğeleri ve butondan oluşan bir bileşen oluşturun.
+İki giriş alanı (Email ve Şifre), bir buton: Log In Now.
+Log In Now butonuna başarılı bir şekilde tıklanınca kullanıcı /home ana sayfasına yönlendirilmelidir.
+
+Ana yönetici, giriş ve şifre kullanarak hesabına giriş yapar ve yönetim panelindeki kendi hesabına yönlendirilir.
+
+*Form mutlaka yup kütüphanesi ile react-hook-form kullanılarak doğrulanmalıdır. Ayrıca, asenkron isteklerin işlenmesi sağlanmalıdır."	LoginForm
+YETKİLİ kullanıcı
+SharedLayout
+"Bileşen ""/"" rotasında render edilir.
+İçinde Header ve Sidebar bileşenlerini barındırır ve iç içe geçmiş rotaları kendi ilgili sayfalarıyla sarmalar."	SharedLayout
+"Header Bileşeni şunlardan oluşur: ✔ Logo bileşeni: Uygulamanın logosunu gösterir ve tıklanabilir;
+kullanıcıyı ana sayfaya yönlendirir (kayıtlı olmayan kullanıcı için LoginPage'e yönlendirir).
+✔ Title (""Medicine Store"") bileşeni.
+✔ Sub-title (""Dashboard"") bileşeni — kullanıcıyı /dashboard rotasına yönlendiren bir bağlantıdır.
+✔ Sub-title (""/vendor@gmail.com"") bileşeni — sadece metin olarak gösterilir.
+✔ LogoutBtn bileşeni: Sunucuya bir istek gönderir ve ardından kullanıcıyı LoginPage'e yönlendirir."	Header
+"Sidebar Bileşeni Sidebar Menü bileşenini içerir:
+Bu bileşen uygulamanın farklı sayfalarına gezinmeyi sağlayan bir menüdür. Menü, sidebar içinde ikonlar şeklinde görünür.
+Menü şu maddelerden oluşur:
+Dashboard: Ana Dashboard sayfasına geçiş. Yol: /dashboard
+Orders: Siparişler sayfasına geçiş. Yol: /orders
+Products: Ürünler sayfasına geçiş. Yol: /products
+Customers: Müşteri listesi sayfasına geçiş. Yol: /customers
+Suppliers: Tedarikçi listesi sayfasına geçiş. Yol: /suppliers
+Her menü öğesi tıklanabilir ve ilgili uygulama sayfasına yönlendirir.
+Aktif menü öğesi vurgulanır, böylece kullanıcı hangi sayfada olduğunu kolayca görebilir.
+
+Görevlerin Uygulama Sırası:
+Menü öğelerini ve ilgili ikonları tasarlamak (markup).
+Her menü öğesine tıklanabilirlik eklemek ve doğru sayfaya yönlendirmek.
+Aktif menü öğesini vurgulamak için stil eklemek, böylece kullanıcı mevcut sayfayı görebilir.
+Menü yapısının farklı cihazlarda ve ekran çözünürlüklerinde düzgün görüntülenmesi için uyumluluğun kontrol edilmesi."	Sidebar
+DasboardPage	/dashboard - özel (gizli) rota
+"DashboardPage — aşağıdaki bileşenlerden oluşur: Statistics, Recent Customers, Income/Expenses.
+
+Statistic Bileşeni:
+Ürünler, tedarikçiler ve müşteriler hakkında istatistiksel verileri görüntülemek için tasarlanmıştır.
+Bileşen, şu bilgileri gösterir:
+Ürün sayısı (All products),
+Tedarikçi sayısı (All suppliers),
+Müşteri sayısı (All customers).
+Recent Customers Bileşeni (Son Müşteriler):
+Tasarım:
+Müşterilerin isimleri, e-posta adresleri ve harcamalarının tutarları ile birlikte bir tablo şeklinde son müşteriler listelenir.
+Income/Expenses Bileşeni (Gelirler/Giderler):
+Tasarım:
+Gelir ve giderlerin listelendiği bir tablo.
+Her satır şu bilgileri içerir:
+Başlık (Adı),
+E-posta (varsa, müşteri ise),
+Tutar (Miktar)."
+AllOrdersPage	/orders - özel (gizli) rota
+"Yerleşim: User Name Filter (kullanıcı adıyla filtreleme için giriş) ve sipariş verilerini içeren ""All orders"" tablosu
+User Name Filter (Kullanıcı adıyla filtreleme için giriş)
+Giriş: ""User Name"" yer tutucu metni olan kullanıcı adı girme alanı.
+""Filter"" Butonu: Kullanıcı adına göre filtreleme ve arama başlatma butonu.
+Fonksiyonellik:
+""Filter"" butonuna tıklandığında, girilen kullanıcı adına göre kullanıcı listesi filtrelenir ve filtrelenmiş sonuçlar gösterilir.
+""All orders"" Tablosu:
+Fonksiyonellik:
+Sipariş listesini şu sütunlarla gösterir: User Info, Address, Products, Order date, Price, Status.
+Her sipariş için kullanıcı bilgileri (User Info), teslimat adresi (Address), ürün listesi (Products), sipariş tarihi (Order date), fiyat (Price), durum (Status) gösterilir."
+AllProductsPage	/products  - özel (gizli) rota
+"Düzenleme: Product Name Filter (ürün adına göre filtreleme için input) ve ürünlerle ilgili verileri içeren ""All products"" tablosu
+Product Name Filter (ürün adına göre filtreleme için input)
+Input: ""Product Name"" yer tutucusuyla ürün adı girme alanı.
+""Filter"" butonu: Ürün adına göre filtreleme ve arama başlatmak için buton.
+
+Fonksiyonellik:
+""Filter"" butonuna tıklandığında, girilen ada göre ürün listesi filtrelenir ve filtrelenmiş sonuçlar gösterilir.
+""All products"" tablosu:
+
+Fonksiyonellik:
+""+Add a new product"" butonlarının gösterilmesi. ""Add a new product"" butonuna tıklandığında modal açılması sağlanacak.
+Ürün listesi aşağıdaki sütunlarla gösterilecek: Product Info, Category, Stock, Suppliers, Price ve Action (düzenleme ve silme işlemleri). Ürün listesinin başında en yeni ürünler yer alacak.
+Her ürün için ürün bilgisi (Product Info), kategorisi (Category), stok miktarı (Stock), tedarikçiler (Suppliers), fiyat (Price) ve işlemler (Action) bilgileri gösterilecek - ürün bilgilerini düzenleme ve ürün silme imkanı sağlanacak.
+Mevcut ürün kategorileri: ['Medicine', 'Head', 'Hand', 'Dental Care', 'Skin Care', 'Eye Care', 'Vitamins & Supplements', 'Orthopedic Products', 'Baby Care']"
+"Add New Product (Yeni Ürün Ekleme) Modali
+Tasarım: Yeni ürün bilgilerini girecek form, Product Info, Category, Stock, Suppliers, Price bilgilerini içeren ve Add ve Cancel butonlarını içeren bir yapı.
+Fonksiyonellik:
+- Yeni ürün ekleme, ürün adı (Product Info), kategori (Category), stok miktarı (Stock), tedarikçiler (Suppliers), fiyat (Price) bilgileri ile.
+- Cancel butonu ile ürün ekleme işlemini iptal etme imkanı.
+- Yeni ürün eklendikten sonra, ürünün ürünler listesinde gösterilmesi gerekir."	Add New Product
+"Modal Penceresi - Edit Product Data (Ürün Verisi Düzenleme)
+Tasarım: Ürün bilgilerini düzenlemek için bir form, bu formda Product Info, Category, Stock, Suppliers, Price bilgileri ve Save ile Cancel butonları yer alır.
+Fonksiyonellik:
+- Ürünle ilgili mevcut verilerin yüklenmesi (örneğin, ürün adı, kategori, stok miktarı, tedarikçiler, fiyat) ve bu verilerin düzenlenmesi için formun hazırlanması.
+- Ürün bilgilerini değiştirme ve güncelleme.
+- Düzenleme işlemini iptal etmek için Cancel butonunun kullanılması.
+- Güncellenmiş verileri kaydetmek için Save butonunun kullanılması.
+
+Düzenleme işlemi tamamlandıktan sonra, güncellenmiş ürün verilerinin ürün listesinde görüntülenmesi sağlanmalıdır."	Edit Product Data
+AllSuppliersPage	/suppliers  - özel (gizli) rota
+"Tasarım:User Name Filter (Tedarikçi İsmi ile Filtreleme Inputu):
+Input: ""User Name"" placeholder'ı ile kullanıcı adı girilecek alan.
+""Filter"" butonu: Tedarikçi ismi ile arama yapmak için filtreleme butonu.
+Fonksiyonellik:
+""Filter"" butonuna tıklandığında, girilen isme göre tedarikçi listesinin filtrelenmesi sağlanır ve filtrelenmiş sonuçlar gösterilir.
+""All Suppliers"" Tablosu:
+Fonksiyonellik:
+- ""Add a new supplier"" butonunun görünmesi. Bu butona tıklandığında, yeni tedarikçi eklemek için bir modalin açılması sağlanmalıdır.
+- Aşağıdaki sütunları içeren tedarikçi listesi görüntülenir: Suppliers Info, Address, Company, Delivery date, Ammount, Status ve Action (düzenleme işlemleri).
+- Her tedarikçi için (Suppliers Info) adres (Address), şirket adı (Company), teslimat tarihi (Delivery date), miktar (Ammount), durum (Status) ve işlemler (Action) bilgileri gösterilir."
+"Add New Supplier (Yeni Tedarikçi Ekleme) Modali***
+Tasarım: Yeni tedarikçi bilgilerini girecek form, Suppliers Info, Address, Company, Delivery date, Ammount, Status bilgilerini içeren ve Add ve Cancel butonlarını içeren bir yapı.
+Fonksiyonellik:
+- Yeni tedarikçi ekleme, tedarikçi bilgileri (Suppliers Info), adres (Address), şirket adı (Company), teslimat tarihi (Delivery date), miktar (Ammount) ve durum (Status) bilgileri ile.
+- Cancel butonu ile tedarikçi ekleme işlemini iptal etme imkanı.
+- Yeni tedarikçiyi ekledikten sonra, tedarikçiyi tedarikçiler listesinde göstermek."	Add New Supplier
+"Edit Supplier Data Modal (Tedarikçi Verilerini Düzenleme)
+- Tedarikçi verilerinin düzenlenmesi için form tasarımı ve açıklanan işlevsellik için aşağıdaki adımlar uygulanabilir:
+- Tasarım: Tedarikçi bilgilerini düzenlemek için bir form – Suppliers Info, Address, Company, Delivery date, Ammount, Status bilgileri ve Save ve Cancel düğmeleri içerir.
+- İşlevsellik:
+- Mevcut tedarikçi verilerinin yüklenmesi – (örneğin, Suppliers Info, Address, Company, Delivery date, Ammount, Status) düzenlenmek üzere.
+- Tedarikçi bilgilerini değiştirme ve güncelleme.
+- Cancel düğmesi ile düzenlemeyi iptal etme imkanı.
+- Save düğmesi ile güncellenen verilerin kaydedilmesi imkanı.
+
+Tedarikçi verileri düzenlendikten sonra – güncellenmiş verilerin tedarikçi listesinde gösterilmesi sağlanabilir."	Edit Supplier Data
+CustomersDataPage	/customers - özel (gizli) rota
+"Tasarım: Kullanıcı Adı Filtresi (müşteri adına göre filtreleme için giriş alanı) ve ""Customers Data"" tablosu, müşteri bilgilerini içerir.
+
+Kullanıcı Adı Filtresi (User Name Filter):
+Giriş Alanı (Input): Müşteri adını girmek için bir alan, yer tutucu (placeholder) olarak ""User Name"".
+Filter"" Butonu: Girilen müşteri adına göre filtreleme ve arama başlatmak için buton.
+
+Fonksiyonellik:
+""Filter"" butonuna basıldığında, müşteri listesi girilen isme göre filtrelenir ve sonuçlar gösterilir.
+""Customers Data"" Tablosu:
+
+Fonksiyonellik:
+Müşteri listesi aşağıdaki sütunlarla görüntülenir:
+User Info (Kullanıcı Bilgisi), Email, Address (Adres), Phone (Telefon), Register date (Kayıt tarihi) ve Action (İşlem – düzenleme).
+Her müşteri için şu bilgiler gösterilir: kullanıcı bilgisi (User Info), e-posta adresi (Email), ikamet adresi (Address), telefon numarası (Phone) ve kayıt tarihi (Register date).
+Sayfalar arasında geçiş (pagination) özelliği bulunur."

@@ -88,7 +88,7 @@ export default function LoginPage() {
             <div className="artwork-orbit" />
             <img
               className="login-pill"
-              src="/images/pill.png"
+              src="/images/pill.svg"
               width="184"
               height="177"
               alt=""

@@ -1,4 +1,9 @@
 export default {
+  "Last 30 days": "Last 30 days",
+  "New products": "New products",
+  "New suppliers": "New suppliers",
+  "New customers": "New customers",
+  "Undated transactions are excluded.": "Undated transactions are excluded.",
   Dashboard: "Dashboard",
   "All orders": "All orders",
   "All products": "All products",

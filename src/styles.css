@@ -1195,6 +1195,35 @@ tbody tr:hover {
     transform: translate3d(0, 12px, 0) scale(1.025);
   }
 }
+.period-statistics {
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--color-border, #dce7e1);
+  border-radius: 16px;
+  background: white;
+}
+.period-statistics h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+.period-statistics dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+}
+.period-statistics dt,
+.period-statistics p {
+  font-size: 12px;
+  color: #47655a;
+}
+.period-statistics dd {
+  margin: 6px 0 0;
+  font-weight: 700;
+  font-size: 20px;
+}
+.period-statistics p {
+  margin-top: 16px;
+}
 @media (max-width: 1439px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
