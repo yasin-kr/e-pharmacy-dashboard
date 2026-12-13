@@ -338,7 +338,7 @@ select[aria-invalid="true"] {
   font-size: 13px;
   font-weight: 700;
 }
-.language-switcher button[aria-pressed="true"] {
+.language-switcher button.active {
   color: white;
   background: var(--gradient-action);
   box-shadow: var(--shadow-small);

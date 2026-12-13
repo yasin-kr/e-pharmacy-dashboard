@@ -11,6 +11,7 @@ export default function LanguageSwitcher() {
         <button
           type="button"
           key={code}
+          className={language === code ? "active" : ""}
           lang={code}
           aria-label={code === "en" ? "English" : "Türkçe"}
           aria-pressed={language === code}
